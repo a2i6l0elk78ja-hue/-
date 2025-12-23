@@ -1,0 +1,3979 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>الدوري الليبي</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+    <!-- شريط البحث عن الأندية -->
+    <div class="search-bar">
+        <button id="settingsBtn" onclick="toggleSettingsMenu()" style="background: var(--accent); color: white; border: none; padding: 10px 15px; border-radius: 8px; font-size: 20px; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.2);">
+            ☰
+        </button>
+        <input type="text" id="searchInput" placeholder="ابحث عن نادٍ...">
+        <div id="suggestions" class="suggestions-list"></div>
+    </div>
+
+    <!-- Settings Sidebar -->
+    <div id="settingsSidebar" class="settings-sidebar">
+        <div class="settings-header">
+            <h3 data-i18n="settings">الإعدادات</h3>
+            <button onclick="toggleSettingsMenu()" class="close-settings">✕</button>
+        </div>
+        <div class="settings-content">
+            <div class="setting-item">
+                <label class="toggle-switch">
+                    <input type="checkbox" id="darkModeToggle" onchange="toggleMode()">
+                    <span class="slider round"></span>
+                    <span class="label-text" data-i18n="darkMode">الوضع الليلي</span>
+                </label>
+            </div>
+            <div class="setting-item">
+                <label class="toggle-switch">
+                    <input type="checkbox" id="languageToggle" onchange="toggleLanguage()" checked>
+                    <span class="slider round"></span>
+                    <span class="label-text" data-i18n="arabicLanguage">اللغة العربية</span>
+                </label>
+            </div>
+            <!-- يمكن إضافة إعدادات أخرى هنا مستقبلاً -->
+        </div>
+    </div>
+
+    <!-- شريط التنقل الرئيسي بين الأقسام المختلفة -->
+    <nav class="main-nav">
+        <button onclick="showSection('matches')" data-i18n="matches-btn">مباريات الاسبوع</button>
+        <button onclick="showSection('clubs')" data-i18n="results-btn">النتائج</button>
+        <button onclick="showSection('ranking')" data-i18n="ranking-btn">ترتيب الدوري</button>
+        <button onclick="showSection('tournaments')" data-i18n="tournaments-btn">الكاس و السوبر</button>
+        <button onclick="showSection('transfers')" data-i18n="transfers-btn">سوق الانتقالات</button>
+        <button onclick="showSection('highlights')" data-i18n="highlights-btn">أبرز اللحظات</button>
+        <button onclick="showSection('live')" data-i18n="live-btn">بث مباشر</button>
+        <button onclick="showSection('ai-assistant')" data-i18n="assistant-btn">مساعد ذكي</button>
+        <button onclick="showSection('clubProfileSection')" style="display:none;" id="navClubProfile" data-i18n="club-profile-btn">ملف النادي</button>
+        <button onclick="showSection('news')" data-i18n="news-btn">الأخبار</button>
+    </nav>
+
+    <!-- الشريط الجانبي الأيسر -->
+    <aside class="left-sidebar">
+
+        <div class="sidebar-section">
+            <h3 data-i18n="football">كرة القدم</h3>
+            <div class="sidebar-subsection">
+                <h4 data-i18n="ranking">الترتيب</h4>
+                <ul id="sidebar-top-teams-football"></ul>
+            </div>
+            <div class="sidebar-subsection">
+                <h4 data-i18n="latest-results">آخر النتائج</h4>
+                <ul id="sidebar-latest-results-football"></ul>
+            </div>
+            <div class="sidebar-subsection">
+                <h4 data-i18n="latest-transfers">آخر الانتقالات</h4>
+                <ul id="sidebar-latest-transfers-football"></ul>
+            </div>
+        </div>
+        <div class="sidebar-section">
+            <h3 data-i18n="basketball">كرة السلة</h3>
+            <div class="sidebar-subsection">
+                <h4 data-i18n="ranking">الترتيب</h4>
+                <ul id="sidebar-top-teams-basketball"></ul>
+            </div>
+            <div class="sidebar-subsection">
+                <h4 data-i18n="latest-results">آخر النتائج</h4>
+                <ul id="sidebar-latest-results-basketball"></ul>
+            </div>
+            <div class="sidebar-subsection">
+                <h4 data-i18n="latest-transfers">آخر الانتقالات</h4>
+                <ul id="sidebar-latest-transfers-basketball"></ul>
+            </div>
+        </div>
+        <div class="sidebar-section">
+            <h3 data-i18n="volleyball">الكرة الطائرة</h3>
+            <div class="sidebar-subsection">
+                <h4 data-i18n="ranking">الترتيب</h4>
+                <ul id="sidebar-top-teams-volleyball"></ul>
+            </div>
+            <div class="sidebar-subsection">
+                <h4 data-i18n="latest-results">آخر النتائج</h4>
+                <ul id="sidebar-latest-results-volleyball"></ul>
+            </div>
+            <div class="sidebar-subsection">
+                <h4 data-i18n="latest-transfers">آخر الانتقالات</h4>
+                <ul id="sidebar-latest-transfers-volleyball"></ul>
+            </div>
+        </div>
+        <div class="sidebar-section">
+            <h3 data-i18n="handball">كرة اليد</h3>
+            <div class="sidebar-subsection">
+                <h4 data-i18n="ranking">الترتيب</h4>
+                <ul id="sidebar-top-teams-handball"></ul>
+            </div>
+            <div class="sidebar-subsection">
+                <h4 data-i18n="latest-results">آخر النتائج</h4>
+                <ul id="sidebar-latest-results-handball"></ul>
+            </div>
+            <div class="sidebar-subsection">
+                <h4 data-i18n="latest-transfers">آخر الانتقالات</h4>
+                <ul id="sidebar-latest-transfers-handball"></ul>
+            </div>
+        </div>
+    </aside>
+
+
+    <!-- ===== قسم مباريات الأسبوع ===== -->
+    <section id="matches" class="content-section">
+        <h2 data-club-title="matches-header" data-sport="football"></h2>
+        <!-- حاوية عرض بطاقات المباريات -->
+        <div id="matches-container" class="matches-container"></div>
+        <div class="match-tabs" role="tablist" aria-label="تبويبات الرياضات">
+            <button class="tab" data-sport="football" onclick="selectSport(event,'football')">
+                <div class="sport-icon-container"><img src="الرياضة/pngimg.com - football_PNG52775.png" alt="كرة القدم"
+                        class="sport-icon"></div>
+                <span data-i18n="football">كرة القدم</span>
+            </button>
+            <button class="tab" data-sport="basketball" onclick="selectSport(event,'basketball')">
+                <div class="sport-icon-container"><img
+                        src="الرياضة/c365f14205e2c1f9830d25c919f28561-basketball-ball-icon-silhouette.png"
+                        alt="كرة السلة" class="sport-icon"></div>
+                <span data-i18n="basketball">كرة السلة</span>
+            </button>
+            <button class="tab" data-sport="volleyball" onclick="selectSport(event,'volleyball')">
+                <div class="sport-icon-container"><img src="الرياضة/web-20180205071651101640.png" alt="الكرة الطائرة"
+                        class="sport-icon"></div>
+                <span data-i18n="volleyball">الكرة الطائرة</span>
+            </button>
+            <button class="tab" data-sport="handball" onclick="selectSport(event,'handball')">
+                <div class="sport-icon-container"><img
+                        src="الرياضة/pngtree-handball-line-icon-vector-png-image_6643928.png" alt="كرة اليد"
+                        class="sport-icon"></div>
+                <span data-i18n="handball">كرة اليد</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- ===== قسم النتائج ===== -->
+    <section id="clubs" class="content-section" style="display:none;">
+        <h2 data-club-title="results-header" data-sport="football"></h2>
+        <!-- حاوية عرض النتائج -->
+        <div id="results-container" class="results-container"></div>
+        <div class="match-tabs" role="tablist" aria-label="تبويبات الرياضات">
+            <button class="tab" data-sport="football" onclick="selectSportResults(event,'football')">
+                <div class="sport-icon-container"><img src="الرياضة/pngimg.com - football_PNG52775.png" alt="كرة القدم"
+                        class="sport-icon"></div>
+                <span data-i18n="football">كرة القدم</span>
+            </button>
+            <button class="tab" data-sport="basketball" onclick="selectSportResults(event,'basketball')">
+                <div class="sport-icon-container"><img
+                        src="الرياضة/c365f14205e2c1f9830d25c919f28561-basketball-ball-icon-silhouette.png"
+                        alt="كرة السلة" class="sport-icon"></div>
+                <span data-i18n="basketball">كرة السلة</span>
+            </button>
+            <button class="tab" data-sport="volleyball" onclick="selectSportResults(event,'volleyball')">
+                <div class="sport-icon-container"><img src="الرياضة/web-20180205071651101640.png" alt="الكرة الطائرة"
+                        class="sport-icon"></div>
+                <span data-i18n="volleyball">الكرة الطائرة</span>
+            </button>
+            <button class="tab" data-sport="handball" onclick="selectSportResults(event,'handball')">
+                <div class="sport-icon-container"><img
+                        src="الرياضة/pngtree-handball-line-icon-vector-png-image_6643928.png" alt="كرة اليد"
+                        class="sport-icon"></div>
+                <span data-i18n="handball">كرة اليد</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- ===== قسم ترتيب الدوري ===== -->
+    <section id="ranking" class="content-section" style="display:none;">
+        <h2 data-club-title="ranking-header" data-sport="football"></h2>
+        <!-- حاوية عرض جدول الترتيب -->
+        <div id="ranking-container" class="ranking-container"></div>
+        <div class="match-tabs" role="tablist" aria-label="تبويبات الرياضات">
+            <button class="tab" data-sport="football" onclick="selectSportRanking(event,'football')">
+                <div class="sport-icon-container"><img src="الرياضة/pngimg.com - football_PNG52775.png" alt="كرة القدم"
+                        class="sport-icon"></div>
+                <span data-i18n="football">كرة القدم</span>
+            </button>
+            <button class="tab" data-sport="basketball" onclick="selectSportRanking(event,'basketball')">
+                <div class="sport-icon-container"><img
+                        src="الرياضة/c365f14205e2c1f9830d25c919f28561-basketball-ball-icon-silhouette.png"
+                        alt="كرة السلة" class="sport-icon"></div>
+                <span data-i18n="basketball">كرة السلة</span>
+            </button>
+            <button class="tab" data-sport="volleyball" onclick="selectSportRanking(event,'volleyball')">
+                <div class="sport-icon-container"><img src="الرياضة/web-20180205071651101640.png" alt="الكرة الطائرة"
+                        class="sport-icon"></div>
+                <span data-i18n="volleyball">الكرة الطائرة</span>
+            </button>
+            <button class="tab" data-sport="handball" onclick="selectSportRanking(event,'handball')">
+                <div class="sport-icon-container"><img
+                        src="الرياضة/pngtree-handball-line-icon-vector-png-image_6643928.png" alt="كرة اليد"
+                        class="sport-icon"></div>
+                <span data-i18n="handball">كرة اليد</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- ===== قسم كأس ليبيا والسوبر ===== -->
+    <section id="tournaments" class="content-section" style="display:none;">
+        <h2 data-i18n="tournaments-header">البطولات</h2>
+        <div class="tournament-section-container">
+            <div class="tournament-tabs-header">
+                <button class="tournament-tab-btn active" data-tournament="libyaCup-matches"
+                    onclick="switchTournamentTab('libyaCup-matches')" data-i18n="cup-playoffs">مباريات كأس ليبيا</button>
+                <button class="tournament-tab-btn" data-tournament="libyaCup-results"
+                    onclick="switchTournamentTab('libyaCup-results')" data-i18n="cup-results">نتائج كأس ليبيا</button>
+                <button class="tournament-tab-btn" data-tournament="libyaSuperCup-matches"
+                    onclick="switchTournamentTab('libyaSuperCup-matches')" data-i18n="super-cup">مباريات السوبر</button>
+                <button class="tournament-tab-btn" data-tournament="libyaSuperCup-results"
+                    onclick="switchTournamentTab('libyaSuperCup-results')" data-i18n="super-results">نتائج السوبر</button>
+            </div>
+            <div id="tournament-content-container" class="tournament-rounds-wrapper"></div>
+        </div>
+        <div class="match-tabs" role="tablist" aria-label="تبويبات الرياضات">
+            <button class="tab" data-sport="football" onclick="selectSportTournaments(event,'football')">
+                <div class="sport-icon-container"><img src="الرياضة/pngimg.com - football_PNG52775.png" alt="كرة القدم"
+                        class="sport-icon"></div>
+                <span data-i18n="football">كرة القدم</span>
+            </button>
+            <button class="tab" data-sport="basketball" onclick="selectSportTournaments(event,'basketball')">
+                <div class="sport-icon-container"><img
+                        src="الرياضة/c365f14205e2c1f9830d25c919f28561-basketball-ball-icon-silhouette.png"
+                        alt="كرة السلة" class="sport-icon"></div>
+                <span data-i18n="basketball">كرة السلة</span>
+            </button>
+            <button class="tab" data-sport="volleyball" onclick="selectSportTournaments(event,'volleyball')">
+                <div class="sport-icon-container"><img src="الرياضة/web-20180205071651101640.png" alt="الكرة الطائرة"
+                        class="sport-icon"></div>
+                <span data-i18n="volleyball">الكرة الطائرة</span>
+            </button>
+            <button class="tab" data-sport="handball" onclick="selectSportTournaments(event,'handball')">
+                <div class="sport-icon-container"><img
+                        src="الرياضة/pngtree-handball-line-icon-vector-png-image_6643928.png" alt="كرة اليد"
+                        class="sport-icon"></div>
+                <span data-i18n="handball">كرة اليد</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- ===== قسم سوق الانتقالات ===== -->
+    <section id="transfers" class="content-section" style="display:none;">
+        <h2 data-club-title="transfers-header" data-sport="football"></h2>
+        <!-- حاوية عرض قائمة الانتقالات -->
+        <div id="transfer-list-container" class="transfer-list">
+        </div>
+        <div class="match-tabs" role="tablist" aria-label="تبويبات الرياضات">
+            <button class="tab" data-sport="football" onclick="selectSportTransfers(event,'football')">
+                <div class="sport-icon-container"><img src="الرياضة/pngimg.com - football_PNG52775.png" alt="كرة القدم"
+                        class="sport-icon"></div>
+                <span data-i18n="football">كرة القدم</span>
+            </button>
+            <button class="tab" data-sport="basketball" onclick="selectSportTransfers(event,'basketball')">
+                <div class="sport-icon-container"><img
+                        src="الرياضة/c365f14205e2c1f9830d25c919f28561-basketball-ball-icon-silhouette.png"
+                        alt="كرة السلة" class="sport-icon"></div>
+                <span data-i18n="basketball">كرة السلة</span>
+            </button>
+            <button class="tab" data-sport="volleyball" onclick="selectSportTransfers(event,'volleyball')">
+                <div class="sport-icon-container"><img src="الرياضة/web-20180205071651101640.png" alt="الكرة الطائرة"
+                        class="sport-icon"></div>
+                <span data-i18n="volleyball">الكرة الطائرة</span>
+            </button>
+            <button class="tab" data-sport="handball" onclick="selectSportTransfers(event,'handball')">
+                <div class="sport-icon-container"><img
+                        src="الرياضة/pngtree-handball-line-icon-vector-png-image_6643928.png" alt="كرة اليد"
+                        class="sport-icon"></div>
+                <span data-i18n="handball">كرة اليد</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- ===== قسم أبرز اللحظات ===== -->
+    <section id="highlights" class="content-section" style="display:none;">
+        <h2 data-i18n="highlights-header">أبرز اللحظات</h2>
+        <div class="highlights-container" id="highlightsContainer">
+            <div class="highlight-card">
+                <video src="https://youtube.com/shorts/svmhAJ0PKIE?si=vmoIC_N1cIOw5xPL" controls
+                    poster="thumbnails/goal1.jpg"></video>
+                <div class="meta">
+                    <div>
+                        <h3>الأهلي طرابلس بطل أفريقيا لكورة السلة</h3>
+                        <p>حقق نادي الأهلي اول لقب قاري في تاريخه بعد تحقيق بطولة دوري أبطال افريقيا BAL ضد بيترو
+                            أثلتيكو في النهائي</p>
+                    </div>
+                    <div>
+                        <button onclick="openVideoInModal('videos/goal1.mp4')" class="btn-send"
+                            style="padding:8px 10px;border-radius:8px;">مشاهدة</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="highlight-card">
+                <video src="videos/skills1.mp4" controls poster="thumbnails/skills1.jpg"></video>
+                <div class="meta">
+                    <div>
+                        <h3>مهارات مميزة</h3>
+                        <p>أبرز لمسات اللاعبين</p>
+                    </div>
+                    <div><button onclick="openVideoInModal('videos/skills1.mp4')" class="btn-send"
+                            style="padding:8px 10px;border-radius:8px;">مشاهدة</button></div>
+                </div>
+            </div>
+
+            <div class="highlight-card">
+                <video src="videos/highlight3.mp4" controls poster="thumbnails/highlight3.jpg"></video>
+                <div class="meta">
+                    <div>
+                        <h3>ملخص المباراة</h3>
+                        <p>أهم لحظات اللقاء</p>
+                    </div>
+                    <div><button onclick="openVideoInModal('videos/highlight3.mp4')" class="btn-send"
+                            style="padding:8px 10px;border-radius:8px;">مشاهدة</button></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== قسم البث المباشر ===== -->
+    <section id="live" class="content-section" style="display:none;">
+        <h2 data-i18n="live-header">البث المباشر</h2>
+        <div class="live-streams-container">
+            <div class="live-stream-card">
+                <div class="live-badge">بث مباشر</div>
+                <video controls style="width:100%; height:360px; background:#000; border-radius:12px;">
+                    <source src="https://commondatastorage.googleapis.com/gtv-videos-library/sample/big_buck_bunny.mp4"
+                        type="video/mp4">
+                    متصفحك لا يدعم الفيديو
+                </video>
+                <div class="stream-info">
+                    <h3>الأهلي طرابلس مقابل الاتحاد</h3>
+                    <p>الجمعة 15 نوفمبر 2025 • 20:00 • ملعب طرابلس الدولي</p>
+                </div>
+            </div>
+
+            <div class="live-stream-card">
+                <div class="live-badge">بث مباشر</div>
+                <video controls style="width:100%; height:360px; background:#000; border-radius:12px;">
+                    <source
+                        src="https://commondatastorage.googleapis.com/gtv-videos-library/sample/elephant's_dream.mp4"
+                        type="video/mp4">
+                    متصفحك لا يدعم الفيديو
+                </video>
+                <div class="stream-info">
+                    <h3>النصر مقابل الهلال</h3>
+                    <p>السبت 16 نوفمبر 2025 • 18:30 • ملعب بنغازي</p>
+                </div>
+            </div>
+
+            <div class="live-stream-card">
+                <div class="live-badge">بث مباشر</div>
+                <video controls style="width:100%; height:360px; background:#000; border-radius:12px;">
+                    <source
+                        src="https://commondatastorage.googleapis.com/gtv-videos-library/sample/for_bigger_blazes.mp4"
+                        type="video/mp4">
+                    متصفحك لا يدعم الفيديو
+                </video>
+                <div class="stream-info">
+                    <h3>الأهلي بنغازي مقابل الأخضر</h3>
+                    <p>الأحد 17 نوفمبر 2025 • 19:00 • قاعة مصراتة</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== قسم المساعد الذكي (شات بوت) ===== -->
+    <section id="ai-assistant" class="content-section" style="display:none;">
+        <h2 data-i18n="ai-assistant-header">مساعد الدوري</h2>
+
+        <div class="ai-chat">
+            <div class="chat-window" id="chatWindow">
+                <div class="chat-header">
+                    <h3>مساعد الدوري</h3>
+                    <div style="display:flex; gap:8px;">
+                        <button class="btn-clear" onclick="clearChat()" title="مسح المحادثة">مسح</button>
+                        <button class="btn-clear" onclick="copyChat()" title="نسخ المحادثة">نسخ</button>
+                    </div>
+                </div>
+
+                <div class="chat-body" id="chatBody" aria-live="polite">
+                    <div class="msg ai">أهلاً! اسألني عن أي شيء يخص الدوري — نتائج، مواعيد، أو تحليل سريع.</div>
+                </div>
+
+                <div class="chat-footer">
+                    <input id="chatInput" type="text" placeholder="اكتب سؤالك هنا... مثال: من فاز بالأسبوع الماضي؟">
+                    <button class="btn-send" onclick="sendMessage()">إرسال</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== قسم أخبار الدوري ===== -->
+    <section id="news" class="content-section" style="display:none;">
+        <h2 data-i18n="news-header">أخبار الدوري</h2>
+        <!-- قائمة الأخبار -->
+        <div id="newsList" class="news-list"></div>
+    </section>
+
+    <!-- ===== قسم ملف النادي (ملف شامل عن نادي معين) ===== -->
+    <section id="clubProfileSection" class="content-section" style="display:none;">
+    </section>
+
+
+
+    <script>
+        /* ============================================
+           صفحة الدوري الليبي الرئيسية
+           ============================================
+           هذا الملف يحتوي على:
+           1. نظام الترجمة (i18n) - دعم العربية والإنجليزية
+           2. عرض البيانات الأندية والمباريات والنتائج
+           3. عرض مباريات الأسبوع الخاصة برياضة معينة
+           4. عرض الترتيب والنتائج والانتقالات
+           5. عرض أبرز اللحظات والبث المباشر والأخبار
+           6. المساعد الذكي (AI Assistant)
+        ============================================ */
+
+        // ========================================
+        // 1. نظام الترجمة (i18n)
+        // ========================================
+        const translations = {
+            ar: {
+                settings: 'الإعدادات',
+                arabicLanguage: 'اللغة العربية',
+                darkMode: 'الوضع الليلي',
+                'search-placeholder': 'ابحث عن نادٍ...',
+                'matches-title': 'مباريات الأسبوع',
+                'results-title': 'النتائج',
+                'ranking-title': 'ترتيب الدوري',
+                'tournaments-title': 'الكاس و السوبر',
+                'transfers-title': 'سوق الانتقالات',
+                'highlights-title': 'أبرز اللحظات',
+                'live-title': 'بث مباشر',
+                'ai-assistant-title': 'مساعد ذكي',
+                'news-title': 'الأخبار',
+                'club-profile-title': 'ملف النادي',
+                'matches-btn': 'مباريات الاسبوع',
+                'results-btn': 'النتائج',
+                'ranking-btn': 'ترتيب الدوري',
+                'tournaments-btn': 'الكاس و السوبر',
+                'transfers-btn': 'سوق الانتقالات',
+                'highlights-btn': 'أبرز اللحظات',
+                'live-btn': 'بث مباشر',
+                'assistant-btn': 'مساعد ذكي',
+                'news-btn': 'الأخبار',
+                'club-profile-btn': 'ملف النادي',
+                'football': 'كرة القدم',
+                'basketball': 'كرة السلة',
+                'volleyball': 'الكرة الطائرة',
+                'handball': 'كرة اليد',
+                'ranking': 'الترتيب',
+                'latest-results': 'آخر النتائج',
+                'latest-transfers': 'آخر الانتقالات',
+                'cup-playoffs': 'مباريات كأس ليبيا',
+                'cup-results': 'نتائج كأس ليبيا',
+                'super-cup': 'مباريات السوبر الليبي',
+                'super-results': 'نتائج السوبر الليبي',
+                'club-overview': 'نظرة عامة',
+                'upcoming-matches': 'المباريات القادمة',
+                'latest-matches': 'المباريات الأخيرة',
+                'players-list': 'قائمة اللاعبين',
+                'club-news': 'أخبار النادي',
+                'back-btn': 'رجوع',
+                'stadium': 'الملعب/القاعة',
+                'coach': 'المدرب',
+                'no-data': 'لا توجد بيانات',
+                'no-upcoming': 'لا توجد مباريات قادمة مسجلة حالياً لهذه الرياضة',
+                'no-results': 'لا توجد نتائج مباريات مسجلة حالياً لهذه الرياضة',
+                'no-players': 'لا توجد بيانات لاعبين مسجلة حالياً لهذه الرياضة',
+                'no-news': 'لا توجد أخبار مسجلة حالياً لهذا النادي',
+                'no-club-data': 'لا توجد بيانات رياضية متاحة لهذا النادي حالياً',
+                'matches-header': 'مباريات الأسبوع',
+                'results-header': 'النتائج',
+                'ranking-header': 'ترتيب الدوري',
+                'tournaments-header': 'البطولات',
+                'transfers-header': 'سوق الانتقالات',
+                'highlights-header': 'أبرز اللحظات',
+                'live-header': 'البث المباشر',
+                'ai-assistant-header': 'مساعد الدوري',
+                'news-header': 'أخبار الدوري',
+                'points': 'نقطة',
+                'stadium-label': 'الملعب',
+                'hall-label': 'القاعة'
+            },
+            en: {
+                settings: 'Settings',
+                arabicLanguage: 'English Language',
+                darkMode: 'Dark Mode',
+                'search-placeholder': 'Search for a club...',
+                'matches-title': 'Weekly Matches',
+                'results-title': 'Results',
+                'ranking-title': 'League Rankings',
+                'tournaments-title': 'Cup & Super',
+                'transfers-title': 'Transfer Market',
+                'highlights-title': 'Highlights',
+                'live-title': 'Live Stream',
+                'ai-assistant-title': 'League Assistant',
+                'news-title': 'News',
+                'club-profile-title': 'Club Profile',
+                'matches-btn': 'Weekly Matches',
+                'results-btn': 'Results',
+                'ranking-btn': 'League Rankings',
+                'tournaments-btn': 'Cup & Super',
+                'transfers-btn': 'Transfer Market',
+                'highlights-btn': 'Highlights',
+                'live-btn': 'Live Stream',
+                'assistant-btn': 'League Assistant',
+                'news-btn': 'League News',
+                'club-profile-btn': 'Club Profile',
+                'football': 'Football',
+                'basketball': 'Basketball',
+                'volleyball': 'Volleyball',
+                'handball': 'Handball',
+                'ranking': 'Ranking',
+                'latest-results': 'Latest Results',
+                'latest-transfers': 'Latest Transfers',
+                'cup-playoffs': 'Cup Matches',
+                'cup-results': 'Cup Results',
+                'super-cup': 'Super Matches',
+                'super-results': 'Super Results',
+                'club-overview': 'Overview',
+                'upcoming-matches': 'Upcoming Matches',
+                'latest-matches': 'Latest Matches',
+                'players-list': 'Players List',
+                'club-news': 'Club News',
+                'back-btn': 'Back',
+                'stadium': 'Stadium',
+                'coach': 'Coach',
+                'no-data': 'No data available',
+                'no-upcoming': 'No upcoming matches recorded for this sport',
+                'no-results': 'No match results recorded for this sport',
+                'no-players': 'No player data recorded for this sport',
+                'no-news': 'No news recorded for this club',
+                'no-club-data': 'No sports data available for this club',
+                'matches-header': 'This Week\'s Matches',
+                'results-header': 'Results',
+                'ranking-header': 'League Standings',
+                'tournaments-header': 'Tournaments',
+                'transfers-header': 'Transfer Market',
+                'highlights-header': 'Highlights',
+                'live-header': 'Live Stream',
+                'ai-assistant-header': 'League Assistant',
+                'news-header': 'League News',
+                'points': 'points',
+                'stadium-label': 'Stadium',
+                'hall-label': 'Hall'
+            }
+        };
+
+        let currentLanguage = 'ar';
+
+        function applyTranslations() {
+            const lang = currentLanguage;
+            document.documentElement.lang = lang;
+            document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+            
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[lang][key]) {
+                    el.textContent = translations[lang][key];
+                }
+            });
+
+            document.querySelectorAll('[data-club-title]').forEach(el => {
+                const key = el.getAttribute('data-club-title');
+                const sportKey = el.getAttribute('data-sport');
+                if (translations[lang][key]) {
+                    let text = translations[lang][key];
+                    if (sportKey) {
+                        const sportName = getSportName(sportKey);
+                        text += ` - ${sportName}`;
+                    }
+                    el.textContent = text;
+                }
+            });
+
+            const searchInput = document.getElementById('searchInput');
+            if (searchInput) {
+                searchInput.placeholder = translations[lang]['search-placeholder'];
+            }
+        }
+
+        function toggleLanguage() {
+            const toggle = document.getElementById('languageToggle');
+            currentLanguage = toggle.checked ? 'ar' : 'en';
+            
+            try {
+                localStorage.setItem('language', currentLanguage);
+            } catch (e) {
+                console.error("Failed to save language setting:", e);
+            }
+            
+            applyTranslations();
+            
+            const visibleSection = document.querySelector('.content-section[style*="display: block"]') || 
+                                   document.querySelector('.content-section:not([style*="display: none"])');
+            if (visibleSection) {
+                const sectionId = visibleSection.id;
+                if (sectionId === 'matches') {
+                    renderMatches(currentMatchesSport);
+                } else if (sectionId === 'clubs') {
+                    renderResults();
+                    document.querySelectorAll('.sport-results').forEach(r => r.style.display = 'none');
+                    const el = document.getElementById('results-' + currentResultsSport);
+                    if (el) el.style.display = 'block';
+                } else if (sectionId === 'ranking') {
+                    renderRanking(currentRankingSport);
+                } else if (sectionId === 'transfers') {
+                    buildTransfersList(currentTransfersSport);
+                }
+            }
+        }
+
+        function applySavedLanguage() {
+            try {
+                const saved = localStorage.getItem('language');
+                if (saved) {
+                    currentLanguage = saved;
+                    const toggle = document.getElementById('languageToggle');
+                    if (toggle) {
+                        toggle.checked = currentLanguage === 'ar';
+                    }
+                }
+            } catch (e) {
+                console.error("Failed to load language setting:", e);
+            }
+            applyTranslations();
+        }
+
+        function getSportName(sportKey) {
+            const lang = currentLanguage;
+            const names = {
+                'ar': {
+                    'football': 'كرة القدم',
+                    'basketball': 'كرة السلة',
+                    'volleyball': 'الكرة الطائرة',
+                    'handball': 'كرة اليد'
+                },
+                'en': {
+                    'football': 'Football',
+                    'basketball': 'Basketball',
+                    'volleyball': 'Volleyball',
+                    'handball': 'Handball'
+                }
+            };
+            return (names[lang] && names[lang][sportKey]) || sportKey;
+        }
+
+        function getTranslation(key, sportKey = '') {
+            const lang = currentLanguage;
+            let text = translations[lang][key] || key;
+            if (sportKey) {
+                const sportName = getSportName(sportKey);
+                text += ` - ${sportName}`;
+            }
+            return text;
+        }
+
+        /* ========================================
+           المتغيرات العامة
+           ======================================== */
+
+        // ============================================
+        // 2. متغيرات تتبع الحالة الحالية
+        // ============================================
+        let previousSection = 'matches'; // تذكر القسم السابق للعودة إليه
+        let currentTournamentSport = 'football'; // الرياضة المختارة حالياً في البطولات
+        let currentMatchesSport = 'football'; // الرياضة المختارة حالياً في المباريات
+        let currentResultsSport = 'football'; // الرياضة المختارة حالياً في النتائج
+        let currentRankingSport = 'football'; // الرياضة المختارة حالياً في الترتيب
+        let currentTransfersSport = 'football'; // الرياضة المختارة حالياً في الانتقالات
+
+        /* ========================================
+           البيانات الثابتة والمراجع
+           ======================================== */
+
+        // ============================================
+        // 3. بيانات تفاصيل الأندية (حسب الرياضة)
+        // ============================================
+        // كل نادي له بيانات منفصلة لكل رياضة:
+        // - الملعب/الصالة الخاص به
+        // - المدرب الخاص به
+        // - قائمة اللاعبين الخاصة به
+        const clubDetailsData = {
+            "الأهلي طرابلس": {
+                football: {
+                    stadium: "ملعب طرابلس الدولي",
+                    coach: "حسام البدري",
+                    squad: [
+                        { name: "ايمن التيهار", position: "حارس مرمى", photoKey: "ايمن التيهار", dob: "2002-04-27" },
+                        { name: "اسماعيل التاجوري", position: "جناح", photoKey: "اسماعيل التاجوري", dob: "1994-03-28" },
+                        { name: "مويد اللأفي", position: "صانع العاب", photoKey: "مويد اللأفي", dob: "1996-03-06" },
+                        { name: "أحمد التربي", position: "دفاع", photoKey: "أحمد التربي", dob: "1992-06-06" },
+                        { name: "حمدو الهوني", position: "جناح", photoKey: "حمدو الهوني", dob: "1994-06-12" }
+                    ],
+                },
+                basketball: {
+                    stadium: "قاعة طرابلس الكبرى",
+                    coach: "فاروق الأحمد",
+                    squad: [
+                        { name: "عبدالله الشيباني", position: "صانع ألعاب", photoKey: "default_player.jpg" },
+                        { name: "فؤاد جادور", position: "جناح", photoKey: "default_player.jpg" }
+                    ],
+                },
+                volleyball: {
+                    stadium: "قاعة مصراتة",
+                    coach: "حسن محمد",
+                    squad: [
+                        { name: "خالد", position: "مهاجم", photoKey: "default_player.jpg" }
+                    ],
+                },
+                handball: {
+                    stadium: "قاعة بنغازي",
+                    coach: "سالم المبروك",
+                    squad: [
+                        { name: "علي", position: "ظهير", photoKey: "default_player.jpg" }
+                    ],
+                }
+            },
+            "الاتحاد": {
+                football: {
+                    stadium: "ملعب طرابلس الدولي",
+                    coach: "جوزيه دايمانتينو",
+                    squad: [
+                        { name: "معاذ اللافي", position: "حارس مرمى", photoKey: "معاذ اللافي" },
+                        { name: "محمود الشلوي", position: "وسط", photoKey: "محمود الشلوي" },
+                        { name: "معاذ عيسى", position: "هجوم", photoKey: "default_player.jpg" },
+                        { name: "سنوسي الهادي", position: "جناح", photoKey: "سنوسي الهادي" },
+                        { name: "يوسف الوحيشي", position: "مهاجم صريح", photoKey: "default_player.jpg" }
+                    ],
+                },
+                basketball: { stadium: "قاعة مصراتة", coach: "لم يتم التعيين", squad: [{ name: "جابر", position: "دفاع", photoKey: "default_player.jpg" }] },
+                volleyball: { stadium: "قاعة مجمع سليمان الضراط", coach: "لم يتم التعيين", squad: [] },
+                handball: { stadium: "قاعة طرابلس الكبرى", coach: "لم يتم التعيين", squad: [] }
+            },
+            "النصر": {
+                football: {
+                    stadium: "ملعب بنغازي",
+                    coach: "رضا عطية",
+                    squad: [
+                        { name: "طارق غنيم", position: "وسط", photoKey: "default_player.jpg" },
+                        { name: "علي الصغير", position: "حارس مرمى", photoKey: "default_player.jpg" },
+                        { name: "زكريا البركي", position: "دفاع", photoKey: "default_player.jpg" },
+                        { name: "مهند بوعجيلة", position: "هجوم", photoKey: "default_player.jpg" }
+                    ],
+                },
+                basketball: { stadium: "قاعة بنغازي", coach: "عمر خالد", squad: [{ name: "أحمد الرياني", position: "مدافع", photoKey: "default_player.jpg" }] },
+                volleyball: { stadium: "قاعة مجمع سليمان الضراط", coach: "نبيل إبراهيم", squad: [] },
+                handball: { stadium: "قاعة بنغازي", coach: "لم يتم التعيين", squad: [] }
+            },
+            "الهلال": {},
+            "الأهلي بنغازي": {},
+            "الأخضر": {},
+            "المدينة": {},
+            "الاتحاد المصراتي": {},
+            "الأولمبي": {},
+            "السويحلي": {},
+            "الظهرة": {},
+            "ابي الاشهر": {},
+            "ابوسليم": {},
+            "الخمس": {},
+            "الصقور": {},
+            "التحدي": {},
+            "الشباب العربي": {},
+            "اليرموك جنزور": {},
+            "المروج": {},
+            "اتحاد المرج": {},
+            "الجزيرة زوارة": {}
+        };
+
+        // البيانات الخاصة بالصور والشعارات
+        const coachPhotos = { "حسام البدري": "مدربين/image.jpg" };
+        const playerPhotos = {
+            "محمد صولة": "رياضين/محمد صولة.png",
+            "أحمد التربي": "رياضين/أحمد التربي.jpg",
+            "اسماعيل التاجوري": "رياضين/اسماعيل التاجوري.png",
+            "ايمن التيهار": "رياضين/ايمن التيهار.jpg",
+            "حمدو الهوني": "رياضين/حمدو الهوني.jpg",
+            "مويد اللأفي": "رياضين/مويد اللأفي.jpg",
+            "إبراهيم": "players/ibrahim.jpg",
+            "محمد الساعدي": "players/ahmed_elhadi.jpg",
+            "فؤاد سالم": "players/foad_salem.jpg",
+            "علي بن رمضان": "players/ali_bin_ramadan.jpg",
+            "معاذ اللافي": "رياضين/معاذ اللأفي.jpg",
+            "محمود الشلوي": "رياضين/محمود الشلوي.jpg",
+            "سنوسي الهادي": "رياضين/سنوسي الهادي.png",
+            "default_player.jpg": "players/default_player.jpg"
+        };
+
+        const stadiumImages = {
+            "ملعب طرابلس الدولي": "stdium/photo_2025-07-27_21-05-10.jpg",
+            "ملعب بنغازي": "stdium/binghzi.jpg",
+            "قاعة مصراتة": "stdium/149152161_2872417786369299_3580213104824250012_n.jpg",
+            "قاعة مجمع سليمان الضراط": "stdium/474002317_3956685321275868_2630303389413428170_n.jpg",
+            "قاعة طرابلس الكبرى": "stdium/a671a1f1-6b10-4632-a4db-412f156557cb-660x330.webp",
+            "قاعة بنغازي": "stdium/443585854_849764500511874_7735626017367803730_n.jpg",
+            default: "stdium/default_stadium.jpg"
+        };
+
+        const leagueLogo = {
+            football: "الاندية/شعار_الاتحاد_الليبي_لكرة_القدم.png",
+            basketball: "الاندية/l.b.f.png",
+            handball: "الاندية/images.png",
+            volleyball: "الاندية/images.jpg",
+            default: "الاندية/default_league.png"
+        };
+
+        const teamLogos = {
+            "الأهلي طرابلس": "الاندية/alahli.png",
+            "الاتحاد": "الاندية/itthad.png",
+            "النصر": "الاندية/naser.png",
+            "الهلال": "الاندية/alhilal.png",
+            "الأهلي بنغازي": "الاندية/alhlib.png",
+            "الأخضر": "الاندية/alkhder.png",
+            "المدينة": "الاندية/madina.png",
+            "الاتحاد المصراتي": "الاندية/itthadmisurat.png",
+            "الأولمبي": "الاندية/olympic.png",
+            "السويحلي": "الاندية/sawhily.png",
+            "الظهرة": "الاندية/default_team.png",
+            "ابي الاشهر": "الاندية/default_team.png",
+            "ابوسليم": "الاندية/default_team.png",
+            "الخمس": "الاندية/default_team.png",
+            "الصقور": "الاندية/default_team.png",
+            "التحدي": "الاندية/default_team.png",
+            "الشباب العربي": "الاندية/default_team.png",
+            "اليرموك جنزور": "الاندية/default_team.png",
+            "المروج": "الاندية/default_team.png",
+            "اتحاد المرج": "الاندية/default_team.png",
+            "الجزيرة زوارة": "الاندية/default_team.png",
+            default: "الاندية/default_team.png"
+        };
+
+        /* أيقونات الرياضات (مستخدمة في HTML) */
+        const sportIcons = {
+            football: "الرياضة/pngimg.com - football_PNG52775.png",
+            basketball: "الرياضة/c365f14205e2c1f9830d25c919f28561-basketball-ball-icon-silhouette.png",
+            volleyball: "الرياضة/web-20180205071651101640.png",
+            handball: "الرياضة/pngtree-handball-line-icon-vector-png-image_6643928.png"
+        };
+
+        /**
+         * دالة حساب العمر
+         * تحسب العمر بناءً على تاريخ الميلاد
+         * تتعامل مع التواريخ غير الصالحة وترجع رسالة خطأ مناسبة
+         * المعاملات:
+         *   - dobString: تاريخ الميلاد بصيغة YYYY-MM-DD
+         * القيمة المرجعة: العمر بالسنوات (number) أو رسالة خطأ (string)
+         */
+        function calculateAge(dobString) {
+            // إذا كان التاريخ غير متوفر، أرجع نص "غير متوفر"
+            if (!dobString) return 'غير متوفر';
+
+            // الحصول على التاريخ الحالي وتاريخ الميلاد
+            const today = new Date();
+            const birthDate = new Date(dobString);
+
+            // التحقق من صحة التاريخ المدخل
+            if (isNaN(birthDate)) return 'تاريخ غير صالح';
+
+            // حساب الفرق بالسنوات بين السنة الحالية وسنة الميلاد
+            let age = today.getFullYear() - birthDate.getFullYear();
+            
+            // حساب الفرق بالأشهر
+            const monthDifference = today.getMonth() - birthDate.getMonth();
+
+            // إذا لم يصل المولود إلى عيد ميلاده في هذا العام، انقص سنة واحدة
+            if (monthDifference < 0 || (monthDifference === 0 && today.getDate() < birthDate.getDate())) {
+                age--;
+            }
+
+            // أرجع العمر
+            return age;
+        }
+
+        function getDefaultStadium(sportKey) {
+            if (sportKey === 'football') {
+                return 'ملعب طرابلس الدولي';
+            } else {
+                return 'قاعة طرابلس الكبرى';
+            }
+        }
+
+        function getStadiumLabel(sportKey) {
+            if (sportKey === 'football') {
+                return 'ملعب';
+            } else {
+                return 'قاعة';
+            }
+        }
+
+        const matches = {
+            football: [
+                { time: "16:00", date: "2025/11/22", stadium: "ملعب طرابلس الدولي", teams: "الأهلي طرابلس vs الاتحاد" },
+                { time: "18:30", date: "2025/11/23", stadium: "ملعب بنغازي", teams: "النصر vs الأهلي بنغازي" },
+                { time: "15:00", date: "2025/11/24", stadium: "ملعب طرابلس الدولي", teams: "الهلال vs الأخضر" },
+                { time: "17:00", date: "2025/11/25", stadium: "ملعب بنغازي", teams: "المدينة vs الاتحاد المصراتي" },
+                { time: "19:30", date: "2025/11/26", stadium: "ملعب طرابلس الدولي", teams: "الأولمبي vs السويحلي" }
+            ],
+            basketball: [
+                { time: "17:00", date: "2025/11/24", stadium: "قاعة مصراتة", teams: "الأهلي بنغازي vs المدينة" },
+                { time: "18:00", date: "2025/11/25", stadium: "قاعة طرابلس الكبرى", teams: "الاتحاد vs الأهلي طرابلس" },
+                { time: "19:00", date: "2025/11/26", stadium: "قاعة بنغازي", teams: "النصر vs الهلال" }
+            ],
+            volleyball: [
+                { time: "19:00", date: "2025/11/25", stadium: "قاعة مجمع سليمان الضراط", teams: "النصر vs الاتحاد المصراتي" },
+                { time: "18:30", date: "2025/11/26", stadium: "قاعة مصراتة", teams: "السويحلي vs الأهلي طرابلس" }
+            ],
+            handball: [
+                { time: "15:00", date: "2025/11/26", stadium: "قاعة طرابلس الكبرى", teams: "السويحلي vs الأولمبي" },
+                { time: "16:00", date: "2025/11/27", stadium: "قاعة بنغازي", teams: "الأهلي بنغازي vs الأخضر" }
+            ]
+        };
+
+
+        let additionalTournaments = {
+            football: {
+                "libyaCup": [
+                    { stage: "دور الـ 16 - يمين", teams: "الأهلي طرابلس vs الاتحاد", date: "2025/01/10", time: "20:00", stadium: "ملعب طرابلس الدولي" },
+                    { stage: "دور الـ 16 - يمين", teams: "المدينة vs الأولمبي", date: "2025/01/11", time: "18:00", stadium: "ملعب بنغازي" },
+                    { stage: "دور الـ 16 - يسار", teams: "الأهلي بنغازي vs السويحلي", date: "2025/01/10", time: "19:00", stadium: "ملعب طرابلس الدولي" },
+                    { stage: "دور الـ 16 - يسار", teams: "الخمس vs الترسانة", date: "2024/11/05", time: "17:00", stadium: "ملعب بنغازي" },
+                    { stage: "ربع النهائي", teams: "الأهلي طرابلس vs المدينة", date: "2025/03/01", time: "20:00", stadium: "ملعب طرابلس الدولي" },
+                    { stage: "ربع النهائي", teams: "الأهلي بنغازي vs الخمس", date: "2025/03/02", time: "20:00", stadium: "ملعب بنغازي" },
+                    { stage: "نصف النهائي", teams: "لم يتحدد بعد vs لم يتحدد بعد", date: "2025/04/15", time: "20:00", stadium: "ملعب طرابلس الدولي" },
+                    { stage: "النهائي", teams: "لم يتحدد بعد vs لم يتحدد بعد", date: "2025/05/30", time: "20:00", stadium: "ملعب طرابلس الدولي" }
+                ],
+                "libyaSuperCup": [
+                    { stage: "المباراة النهائية", teams: "الأهلي طرابلس vs الاتحاد", date: "2025/03/01", time: "20:00", stadium: "ملعب طرابلس الدولي" }
+                ]
+            },
+            basketball: {
+                "libyaCup": [
+                    { stage: "دور الـ 16 - يمين", teams: "الأهلي طرابلس vs الاتحاد", date: "2025/01/15", time: "20:00", stadium: "قاعة طرابلس الكبرى" },
+                    { stage: "دور الـ 16 - يمين", teams: "المدينة vs الهلال", date: "2025/01/16", time: "18:00", stadium: "قاعة مصراتة" },
+                    { stage: "دور الـ 16 - يسار", teams: "الأهلي بنغازي vs النصر", date: "2025/01/15", time: "19:00", stadium: "قاعة بنغازي" },
+                    { stage: "دور الـ 16 - يسار", teams: "الاتحاد المصراتي vs السويحلي", date: "2024/11/10", time: "17:00", stadium: "قاعة طرابلس الكبرى" },
+                    { stage: "ربع النهائي", teams: "الأهلي طرابلس vs المدينة", date: "2025/03/05", time: "20:00", stadium: "قاعة طرابلس الكبرى" },
+                    { stage: "ربع النهائي", teams: "الأهلي بنغازي vs السويحلي", date: "2025/03/06", time: "20:00", stadium: "قاعة بنغازي" },
+                    { stage: "نصف النهائي", teams: "لم يتحدد بعد vs لم يتحدد بعد", date: "2025/04/20", time: "20:00", stadium: "قاعة طرابلس الكبرى" },
+                    { stage: "النهائي", teams: "لم يتحدد بعد vs لم يتحدد بعد", date: "2025/06/05", time: "20:00", stadium: "قاعة طرابلس الكبرى" }
+                ],
+                "libyaSuperCup": [
+                    { stage: "المباراة النهائية", teams: "النصر vs الهلال", date: "2025/03/10", time: "19:00", stadium: "قاعة طرابلس الكبرى" }
+                ]
+            },
+            volleyball: {
+                "libyaCup": [
+                    { stage: "دور الـ 16 - يمين", teams: "الأهلي طرابلس vs الاتحاد", date: "2025/01/20" },
+                    { stage: "دور الـ 16 - يمين", teams: "النصر vs الهلال", date: "2025/01/21" },
+                    { stage: "دور الـ 16 - يسار", teams: "السويحلي vs الاتحاد المصراتي", date: "2025/01/20" },
+                    { stage: "دور الـ 16 - يسار", teams: "الأهلي بنغازي vs الجزيرة زوارة", date: "2024/11/15" },
+                    { stage: "ربع النهائي", teams: "الأهلي طرابلس vs النصر", date: "2025/03/10" },
+                    { stage: "ربع النهائي", teams: "السويحلي vs الأهلي بنغازي", date: "2025/03/11" },
+                    { stage: "نصف النهائي", teams: "لم يتحدد بعد vs لم يتحدد بعد", date: "2025/04/25" },
+                    { stage: "النهائي", teams: "لم يتحدد بعد vs لم يتحدد بعد", date: "2025/06/10" }
+                ],
+                "libyaSuperCup": [
+                    { stage: "المباراة النهائية", teams: "الأهلي طرابلس vs الاتحاد", date: "2025/03/15", time: "18:00", stadium: "قاعة مصراتة" }
+                ]
+            },
+            handball: {
+                "libyaCup": [
+                    { stage: "دور الـ 16 - يمين", teams: "الأهلي طرابلس vs الاتحاد", date: "2025/01/25" },
+                    { stage: "دور الـ 16 - يمين", teams: "السويحلي vs الأولمبي", date: "2025/01/26" },
+                    { stage: "دور الـ 16 - يسار", teams: "الأهلي بنغازي vs الأخضر", date: "2025/01/25" },
+                    { stage: "دور الـ 16 - يسار", teams: "النصر vs الاتحاد المصراتي", date: "2024/11/20" },
+                    { stage: "ربع النهائي", teams: "الأهلي طرابلس vs السويحلي", date: "2025/03/15" },
+                    { stage: "ربع النهائي", teams: "الأهلي بنغازي vs النصر", date: "2025/03/16" },
+                    { stage: "نصف النهائي", teams: "لم يتحدد بعد vs لم يتحدد بعد", date: "2025/04/30" },
+                    { stage: "النهائي", teams: "لم يتحدد بعد vs لم يتحدد بعد", date: "2025/06/15" }
+                ],
+                "libyaSuperCup": [
+                    { stage: "المباراة النهائية", teams: "السويحلي vs الأهلي بنغازي", date: "2025/03/20", time: "19:30", stadium: "قاعة بنغازي" }
+                ]
+            }
+        };
+
+        const libyaCupResults = {
+            football: [
+                { team1: "المدينة", score: "1 - 0", team2: "الأولمبي" },
+                { team1: "الأهلي بنغازي", score: "2 - 1", team2: "السويحلي" },
+                { team1: "الأهلي طرابلس", score: "1 - 0", team2: "الاتحاد" }
+            ],
+            basketball: [
+                { team1: "المدينة", score: "78 - 65", team2: "الهلال" },
+                { team1: "الأهلي بنغازي", score: "80 - 70", team2: "النصر" },
+                { team1: "السويحلي", score: "75 - 68", team2: "الاتحاد المصراتي" }
+            ],
+            volleyball: [
+                { team1: "النصر", score: "3 - 1", team2: "الهلال" },
+                { team1: "السويحلي", score: "3 - 0", team2: "الاتحاد المصراتي" },
+                { team1: "الأهلي بنغازي", score: "3 - 2", team2: "الجزيرة زوارة" }
+            ],
+            handball: [
+                { team1: "السويحلي", score: "28 - 24", team2: "الأولمبي" },
+                { team1: "الأهلي بنغازي", score: "26 - 22", team2: "الأخضر" },
+                { team1: "النصر", score: "30 - 28", team2: "الاتحاد المصراتي" }
+            ]
+        };
+
+        const libyaSuperCupResults = {
+            football: [
+                 { team1: "الأهلي طرابلس", score: "2 - 1", team2: "الاتحاد" }
+            ],
+            basketball: [
+                 { team1: "الأهلي بنغازي", score: "75 - 70", team2: "الاتحاد" }
+            ],
+            volleyball: [
+                 { team1: "السويحلي", score: "3 - 1", team2: "الأهلي طرابلس" }
+            ],
+            handball: [
+                 { team1: "الأولمبي", score: "25 - 23", team2: "الهلال" }
+            ]
+        };
+
+        const sportResults = {
+            football: [
+                { team1: "الأهلي طرابلس", score: "2 - 1", team2: "الاتحاد" },
+                { team1: "النصر", score: "3 - 0", team2: "الأهلي بنغازي" },
+                { team1: "الأخضر", score: "1 - 1", team2: "الهلال" },
+                { team1: "الاتحاد المصراتي", score: "0 - 2", team2: "المدينة" },
+                { team1: "السويحلي", score: "4 - 0", team2: "الأولمبي" }
+            ],
+            basketball: [
+                { team1: "الأهلي بنغازي", score: "78 - 65", team2: "المدينة" },
+                { team1: "الأهلي طرابلس", score: "90 - 85", team2: "الاتحاد" },
+                { team1: "النصر", score: "60 - 72", team2: "الهلال" }
+            ],
+            volleyball: [
+                { team1: "النصر", score: "3 - 1", team2: "الاتحاد المصراتي" },
+                { team1: "الأهلي طرابلس", score: "3 - 0", team2: "السويحلي" }
+            ],
+            handball: [
+                { team1: "السويحلي", score: "24 - 22", team2: "الأولمبي" },
+                { team1: "الأخضر", score: "28 - 28", team2: "الأهلي بنغازي" }
+            ]
+        };
+
+        const transfersData = {
+            football: [
+                { player: "محمد صولة", from: "الأهلي طرابلس", to: "النصر", photoKey: "محمد صولة", position: "جناح أيمن", dob: "1993-07-29" },
+                { player: "اسماعيل التاجوري", from: "السويحلي", to: "الأهلي طرابلس", photoKey: "اسماعيل التاجوري" },
+                { player: "محمود الشلوي", from: "الاتحاد", to: "الأهلي طرابلس", photoKey: "محمود الشلوي" },
+                { player: "معاذ اللافي", from: "الاتحاد", to: "الأهلي طرابلس", photoKey: "معاذ اللافي" },
+                { player: "مويد اللأفي", from: "الأهلي طرابلس", to: "الاتحاد", photoKey: "مويد اللأفي" }
+
+            ],
+            basketball: [{ player: "أحمد الهادي", from: "الأهلي بنغازي", to: "الاتحاد", photoKey: "محمد الساعدي" }],
+            volleyball: [{ player: "فؤاد سالم", from: "النصر", to: "الهلال", photoKey: "فؤاد سالم" }],
+            handball: [{ player: "علي بن رمضان", from: "الأخضر", to: "الأهلي بنغازي", photoKey: "علي بن رمضان" }]
+        };
+
+        const newsDataDefault = [
+            { title: "النصر يعود للانتصارات", summary: "فريق النصر يحقق فوزاً هاماً على الأهلي بنغازي في مباراة مثيرة" },
+            { title: "الأهلي طرابلس يحقق لقب قاري", summary: "الأهلي طرابلس يتتويج ببطولة قارية بعد أداء متميز طوال الموسم" },
+            { title: "الاتحاد ينهزم في الديربي", summary: "الاتحاد يخسر أمام الأهلي طرابلس رغم أنه كان الطرف الأفضل في اللعب" }
+        ];
+
+        const sportRankings = {
+            football: [
+                { position: 1, team: "الأهلي طرابلس", points: 45 },
+                { position: 2, team: "الاتحاد", points: 41 },
+                { position: 3, team: "النصر", points: 35 },
+                { position: 4, team: "الأهلي بنغازي", points: 34 },
+                { position: 5, team: "الهلال", points: 30 },
+                { position: 6, team: "الأخضر", points: 28 },
+                { position: 7, team: "المدينة", points: 25 },
+                { position: 8, team: "الاتحاد المصراتي", points: 24 },
+                { position: 9, team: "السويحلي", points: 22 },
+                { position: 10, team: "الأولمبي", points: 20 },
+                { position: 11, team: "الظهرة", points: 18 },
+                { position: 12, team: "ابي الاشهر", points: 15 },
+                { position: 13, team: "ابوسليم", points: 14 },
+                { position: 14, team: "الخمس", points: 12 },
+                { position: 15, team: "الصقور", points: 9 },
+                { position: 16, team: "التحدي", points: 6 }
+            ],
+            basketball: [
+                { position: 1, team: "الأهلي طرابلس", points: 55 },
+                { position: 2, team: "الاتحاد", points: 52 },
+                { position: 3, team: "المدينة", points: 50 },
+                { position: 4, team: "الأهلي بنغازي", points: 48 },
+                { position: 5, team: "النصر", points: 45 },
+                { position: 6, team: "الهلال", points: 42 },
+                { position: 7, team: "الاتحاد المصراتي", points: 40 },
+                { position: 8, team: "السويحلي", points: 38 },
+                { position: 9, team: "الشباب العربي", points: 35 },
+                { position: 10, team: "اليرموك جنزور", points: 32 },
+                { position: 11, team: "المروج", points: 30 },
+                { position: 12, team: "اتحاد المرج", points: 28 }
+            ],
+            volleyball: [
+                { position: 1, team: "الأهلي طرابلس", points: 36 },
+                { position: 2, team: "السويحلي", points: 34 },
+                { position: 3, team: "النصر", points: 32 },
+                { position: 4, team: "الاتحاد", points: 30 },
+                { position: 5, team: "الأهلي بنغازي", points: 28 },
+                { position: 6, team: "الهلال", points: 25 },
+                { position: 7, team: "الاتحاد المصراتي", points: 22 },
+                { position: 8, team: "الجزيرة زوارة", points: 20 }
+            ],
+            handball: [
+                { position: 1, team: "الأهلي طرابلس", points: 50 },
+                { position: 2, team: "الاتحاد", points: 48 },
+                { position: 3, team: "السويحلي", points: 45 },
+                { position: 4, team: "الأهلي بنغازي", points: 42 },
+                { position: 5, team: "النصر", points: 40 },
+                { position: 6, team: "الهلال", points: 38 },
+                { position: 7, team: "الاتحاد المصراتي", points: 35 },
+                { position: 8, team: "الجزيرة زوارة", points: 32 }
+            ]
+        };
+
+        const clubNames = Object.keys(teamLogos).filter(name => name !== 'default');
+        const searchInput = document.getElementById('searchInput');
+        const suggestionsList = document.getElementById('suggestions');
+        let currentFocus = -1; // لتتبع العنصر المحدد حاليًا في قائمة الاقتراحات
+
+        /* دالة لإزالة فئة 'active' من جميع عناصر الاقتراحات */
+        function removeActive(x) {
+            for (let i = 0; i < x.length; i++) {
+                x[i].classList.remove('suggestion-active');
+            }
+        }
+
+        /* دالة لإضافة فئة 'active' للعنصر المحدد وتمريره للعرض */
+        function addActive(x) {
+            if (!x) return false;
+            removeActive(x);
+            if (currentFocus >= x.length) currentFocus = 0;
+            if (currentFocus < 0) currentFocus = (x.length - 1);
+            x[currentFocus].classList.add('suggestion-active');
+
+            // لضمان رؤية العنصر المحدد
+            x[currentFocus].scrollIntoView({ block: "nearest", behavior: "smooth" });
+        }
+
+        /**
+         * دالة معالجة إدخال البحث
+         * تقرأ نص البحث المدخل وتفلتر الأندية المطابقة
+         * تعرض قائمة اقتراحات بالأندية المطابقة
+         * المعاملات: لا توجد
+         * القيمة المرجعة: void
+         */
+        function handleSearchInput() {
+            /*
+                MySQL QUERY:
+                SELECT c.*, COUNT(p.id) as players_count
+                FROM clubs c
+                LEFT JOIN players p ON c.id = p.club_id AND p.sport = ?
+                WHERE c.name LIKE CONCAT('%', ?, '%') COLLATE utf8mb4_unicode_ci
+                GROUP BY c.id;
+                
+                الوصف: البحث عن الأندية بناءً على البحث النصي
+                - LIKE '%search%': البحث عن أي نادي يحتوي على كلمة البحث
+                - COLLATE utf8mb4_unicode_ci: البحث الصحيح باللغة العربية
+                - COUNT(p.id): عدد لاعبي النادي (اختياري)
+                - النتائج تُرتب حسب وثيق المطابقة
+            */
+            
+            // قراءة نص البحث المدخل وحذف المسافات الإضافية
+            const query = searchInput.value.trim();
+            
+            // تنظيف قائمة الاقتراحات السابقة
+            suggestionsList.innerHTML = '';
+            
+            // إعادة تعيين التركيز عند كل إدخال جديد
+            currentFocus = -1;
+
+            // إذا كان الإدخال فارغاً، إخفاء قائمة الاقتراحات
+            if (query.length === 0) {
+                suggestionsList.style.display = 'none';
+                return;
+            }
+
+            // البحث عن الأندية التي تحتوي على النص المدخل
+            const filteredClubs = clubNames.filter(name => name.includes(query));
+
+            // إذا كانت هناك نتائج مطابقة
+            if (filteredClubs.length > 0) {
+                // إنشاء عنصر لكل نادٍ مطابق وإضافته إلى قائمة الاقتراحات
+                filteredClubs.forEach(club => {
+                    const item = document.createElement('div');
+                    item.className = 'suggestion-item';
+                    item.textContent = club;
+                    item.onclick = () => selectSuggestion(club);
+                    suggestionsList.appendChild(item);
+                });
+                // عرض القائمة
+                suggestionsList.style.display = 'block';
+            } else {
+                // إذا لم تكن هناك نتائج، عرض رسالة "لا توجد نتائج"
+                const item = document.createElement('div');
+                item.className = 'suggestion-item no-result';
+                item.textContent = 'لا توجد نتائج مطابقة.';
+                suggestionsList.appendChild(item);
+                suggestionsList.style.display = 'block';
+            }
+        }
+
+        /**
+         * دالة اختيار اقتراح من قائمة البحث
+         * تملأ حقل البحث باسم النادي المختار
+         * تخفي قائمة الاقتراحات
+         * تعرض تفاصيل النادي المختار
+         * المعاملات:
+         *   - clubName: اسم النادي المختار
+         * القيمة المرجعة: void
+         */
+        function selectSuggestion(clubName) {
+            /*
+                MULTIPLE MySQL QUERIES:
+                
+                1. GET CLUB BASIC INFO:
+                SELECT c.* FROM clubs WHERE name = ? COLLATE utf8mb4_unicode_ci;
+                
+                2. GET CLUB DETAILS FOR SPECIFIC SPORT:
+                SELECT * FROM club_details WHERE club_id = ? AND sport = ?;
+                
+                3. GET CLUB SQUAD (PLAYERS):
+                SELECT * FROM players WHERE club_id = ? AND sport = ? ORDER BY position;
+                
+                4. GET CLUB STANDINGS:
+                SELECT * FROM standings WHERE club_id = ? AND sport = ?;
+                
+                5. GET CLUB MATCHES:
+                SELECT m.*, c1.name as home_team, c2.name as away_team
+                FROM matches m
+                WHERE (m.home_team_id = ? OR m.away_team_id = ?) 
+                AND m.sport = ?
+                ORDER BY m.match_date DESC
+                LIMIT 10;
+                
+                الوصف: جلب جميع بيانات النادي المختار
+                - معلومات النادي الأساسية
+                - تفاصيل النادي لكل رياضة (ملعب، مدرب، درجة)
+                - قائمة اللاعبين
+                - موضع النادي في الترتيب
+                - آخر 10 مباريات
+            */
+            
+            // وضع اسم النادي في حقل البحث
+            searchInput.value = clubName;
+            
+            // تنظيف قائمة الاقتراحات
+            suggestionsList.innerHTML = '';
+            
+            // إخفاء قائمة الاقتراحات
+            suggestionsList.style.display = 'none';
+
+            // عرض تفاصيل النادي المختار
+            displayClubDetails(clubName);
+        }
+
+        /* ---------- دوال مساعدة لصور آمنة (تم إصلاح مسار Default) ---------- */
+        function safePlayerPhoto(key) {
+            // التحقق من مفتاح الصورة مباشرة أو بالاسم
+            if (playerPhotos[key]) return playerPhotos[key];
+            // محاولة البحث عن مفتاح بدون .jpg
+            if (key.endsWith('.jpg') && playerPhotos[key.replace('.jpg', '')]) return playerPhotos[key.replace('.jpg', '')];
+            // المسار الافتراضي (الذي يحمل اسم المفتاح "default_player.jpg")
+            return playerPhotos["default_player.jpg"] || "players/default_player.jpg";
+        }
+        /**
+         * دالة safeStadiumImage: الحصول على صورة الملعب بأمان
+         * - تحاول إيجاد صورة الملعب من قاموس stadiumImages
+         * - تعود إلى صورة افتراضية إذا لم تكن موجودة
+         * 
+         * @param {string} name - اسم الملعب
+         * @returns {string} - رابط الصورة
+         */
+        function safeStadiumImage(name) { return stadiumImages[name] || stadiumImages.default || "stdium/default_stadium.jpg" }
+
+        /**
+         * دالة safeTeamLogo: الحصول على شعار النادي بأمان
+         * - تحاول إيجاد شعار النادي من قاموس teamLogos
+         * - تعود إلى شعار افتراضي إذا لم يكن موجوداً
+         * 
+         * @param {string} name - اسم النادي
+         * @returns {string} - رابط الشعار
+         */
+        function safeTeamLogo(name) { return teamLogos[name] || teamLogos.default }
+        /**
+         * دالة safeLeagueLogo: الحصول على شعار الدوري بأمان
+         * - تجلب شعار الدوري حسب نوع الرياضة
+         * 
+         * @param {string} key - مفتاح الرياضة
+         * @returns {string} - رابط شعار الدوري
+         */
+        function safeLeagueLogo(key) { return leagueLogo[key] || leagueLogo.default }
+
+        /**
+         * دالة sportNameFromKey: تحويل مفتاح الرياضة إلى اسم عربي
+         * - تترجم اختصارات الرياضات إلى أسماء مفهومة
+         * 
+         * @param {string} key - مفتاح الرياضة (football, basketball, etc)
+         * @returns {string} - اسم الرياضة بالعربية
+         */
+        function sportNameFromKey(key) { return getSportName(key); }
+
+
+        /**
+         * دالة getUpcomingMatchesFromMain: جلب المباريات القادمة لنادٍ معين
+         * - تبحث في بيانات المباريات عن نادٍ معين
+         * - تجلب المباريات القادمة فقط
+         * 
+         * @param {string} clubName - اسم النادي
+         * @param {string} sportKey - نوع الرياضة
+         * @returns {array} - قائمة المباريات القادمة
+         */
+        function getUpcomingMatchesFromMain(clubName, sportKey) {
+            const clubUpcoming = [];
+
+            // 1. Weekly Matches
+            const mainMatches = matches[sportKey] || [];
+            mainMatches.forEach(m => {
+                const [t1, t2] = m.teams.split('vs').map(x => x.trim());
+
+                if (t1 === clubName || t2 === clubName) {
+                    clubUpcoming.push({
+                        opponent: (t1 === clubName) ? t2 : t1,
+                        date: m.date,
+                        time: m.time,
+                        stadium: m.stadium,
+                        matchType: 'league',
+                        stage: null
+                    });
+                }
+            });
+
+            // Helper to check if a match has a result
+            const hasResult = (teamsStr, resultsArray) => {
+                if (!teamsStr || !resultsArray) return false;
+                const [t1, t2] = teamsStr.split('vs').map(x => x.trim());
+                return resultsArray.some(r => 
+                    (r.team1 === t1 && r.team2 === t2) || 
+                    (r.team1 === t2 && r.team2 === t1)
+                );
+            };
+
+            // 2. Cup Matches
+            const cupMatches = additionalTournaments[sportKey]?.libyaCup || [];
+            const cupResults = libyaCupResults[sportKey] || [];
+            
+            cupMatches.forEach(match => {
+                if (match.teams.includes(clubName)) {
+                    // Only add if NO result exists for this match
+                    if (!hasResult(match.teams, cupResults)) {
+                        const [t1, t2] = match.teams.split('vs').map(x => x.trim());
+                        if (t1 === clubName || t2 === clubName) {
+                            clubUpcoming.push({
+                                opponent: (t1 === clubName) ? t2 : t1,
+                                date: match.date,
+                                time: match.time || '20:00',
+                                stadium: match.stadium || getDefaultStadium(sportKey),
+                                matchType: 'cup',
+                                stage: match.stage
+                            });
+                        }
+                    }
+                }
+            });
+
+            // 3. Super Cup Matches
+            const superCupMatches = additionalTournaments[sportKey]?.libyaSuperCup || [];
+            const superCupResults = libyaSuperCupResults[sportKey] || [];
+
+            superCupMatches.forEach(match => {
+                if (match.teams.includes(clubName)) {
+                    // Only add if NO result exists for this match
+                    if (!hasResult(match.teams, superCupResults)) {
+                        const [t1, t2] = match.teams.split('vs').map(x => x.trim());
+                        if (t1 === clubName || t2 === clubName) {
+                            clubUpcoming.push({
+                                opponent: (t1 === clubName) ? t2 : t1,
+                                date: match.date,
+                                time: match.time || '20:00',
+                                stadium: match.stadium || getDefaultStadium(sportKey),
+                                matchType: 'superCup',
+                                stage: null
+                            });
+                        }
+                    }
+                }
+            });
+
+            return clubUpcoming;
+        }
+
+        function getRecentResultsFromMain(clubName, sportKey) {
+            const clubResults = [];
+
+            // 1. League Results
+            const mainMatches = matches[sportKey] || [];
+            const mainResults = sportResults[sportKey] || [];
+            
+            mainResults.forEach(r => {
+                if (r.team1 === clubName || r.team2 === clubName) {
+                    let opponent = (r.team1 === clubName) ? r.team2 : r.team1;
+
+                    let clubScore;
+                    if (r.team1 === clubName) {
+                        clubScore = r.score.replace(' - ', '-');
+                    } else {
+                        clubScore = r.score.split(' - ').reverse().join('-');
+                    }
+
+                    // Try to find date from matches list if available
+                    const matchDate = mainMatches.find(m => {
+                        const [t1, t2] = m.teams.split('vs').map(x => x.trim());
+                        return (t1 === clubName && t2 === opponent) || (t1 === opponent && t2 === clubName);
+                    })?.date || 'غير متوفر';
+
+                    clubResults.push({
+                        opponent: opponent,
+                        date: matchDate,
+                        result: clubScore,
+                        matchType: 'league',
+                        stage: null
+                    });
+                }
+            });
+
+            // 2. Cup Results
+            const cupResults = libyaCupResults[sportKey] || [];
+            cupResults.forEach(r => {
+                if (r.team1 === clubName || r.team2 === clubName) {
+                    let opponent = (r.team1 === clubName) ? r.team2 : r.team1;
+                    
+                    // Format score relative to club
+                    let clubScore;
+                    const scores = r.score.split(' - '); // Assuming "Home - Away" format in storage
+                    if (r.team1 === clubName) {
+                        clubScore = `${scores[0]}-${scores[1]}`;
+                    } else {
+                        clubScore = `${scores[1]}-${scores[0]}`;
+                    }
+
+                    // Find date from schedule if possible
+                    const cupMatches = additionalTournaments[sportKey]?.libyaCup || [];
+                    const matchInfo = cupMatches.find(m => {
+                        const [t1, t2] = m.teams.split('vs').map(x => x.trim());
+                        return (t1 === r.team1 && t2 === r.team2) || (t1 === r.team2 && t2 === r.team1);
+                    });
+
+                    clubResults.push({
+                        opponent: opponent,
+                        date: matchInfo?.date || 'غير متوفر',
+                        result: clubScore,
+                        matchType: 'cup',
+                        stage: matchInfo?.stage || 'الكأس'
+                    });
+                }
+            });
+
+            // 3. Super Cup Results
+            const superCupResults = libyaSuperCupResults[sportKey] || [];
+            superCupResults.forEach(r => {
+                if (r.team1 === clubName || r.team2 === clubName) {
+                    let opponent = (r.team1 === clubName) ? r.team2 : r.team1;
+                    
+                    // Format score relative to club
+                    let clubScore;
+                    const scores = r.score.split(' - ');
+                    if (r.team1 === clubName) {
+                        clubScore = `${scores[0]}-${scores[1]}`;
+                    } else {
+                        clubScore = `${scores[1]}-${scores[0]}`;
+                    }
+
+                    // Find date from schedule if possible
+                    const superCupMatches = additionalTournaments[sportKey]?.libyaSuperCup || [];
+                    const matchInfo = superCupMatches.find(m => {
+                        const [t1, t2] = m.teams.split('vs').map(x => x.trim());
+                        return (t1 === r.team1 && t2 === r.team2) || (t1 === r.team2 && t2 === r.team1);
+                    });
+
+                    clubResults.push({
+                        opponent: opponent,
+                        date: matchInfo?.date || 'غير متوفر',
+                        result: clubScore,
+                        matchType: 'superCup',
+                        stage: 'السوبر'
+                    });
+                }
+            });
+
+            return clubResults;
+        }
+
+        function getCupTournamentMatches(clubName, sportKey) {
+            const cupMatches = additionalTournaments[sportKey]?.libyaCup || [];
+            return cupMatches.filter(match => match.teams.includes(clubName));
+        }
+
+        function getCupTournamentResults(clubName, sportKey) {
+            const cupMatches = additionalTournaments[sportKey]?.libyaCup || [];
+            const results = libyaCupResults[sportKey] || [];
+            return cupMatches.filter(match => {
+                const [team1, team2] = match.teams.split('vs').map(t => t.trim());
+                return match.teams.includes(clubName) && 
+                    results.some(r => (r.team1 === team1 && r.team2 === team2) || (r.team1 === team2 && r.team2 === team1));
+            });
+        }
+
+        function getSuperCupMatches(clubName, sportKey) {
+            const superCupMatches = additionalTournaments[sportKey]?.libyaSuperCup || [];
+            return superCupMatches.filter(match => match.teams.includes(clubName));
+        }
+
+        function buildTournamentMatchCard(match, clubName, tournamentName, sportKey) {
+            const [t1, t2] = match.teams.split('vs').map(x => x.trim());
+            const isHome = t1 === clubName;
+            const opponent = isHome ? t2 : t1;
+            
+            let resultText = 'قادمة';
+            let isPlayed = false;
+            
+            if (tournamentName.includes('كأس ليبيا')) {
+                const results = libyaCupResults[sportKey] || [];
+                const result = results.find(r => (r.team1 === t1 && r.team2 === t2) || (r.team1 === t2 && r.team2 === t1));
+                if (result) {
+                    isPlayed = true;
+                    resultText = result.score;
+                }
+            } else if (tournamentName.includes('السوبر')) {
+                const results = libyaSuperCupResults[sportKey] || [];
+                const result = results.find(r => (r.team1 === t1 && r.team2 === t2) || (r.team1 === t2 && r.team2 === t1));
+                if (result) {
+                    isPlayed = true;
+                    resultText = result.score;
+                }
+            }
+            
+            let stadiumDisplay = '';
+            if (sportKey === 'football' && match.stadium) {
+                stadiumDisplay = `<div>${getStadiumLabel(sportKey)}: ${match.stadium}</div>`;
+            } else if (match.stadium && sportKey !== 'football') {
+                stadiumDisplay = `<div>قاعة</div>`;
+            }
+            
+            return `<div class="club-match-card tournament-match">
+                <div class="match-header-small">${tournamentName} - ${match.stage}</div>
+                <div class="match-teams">
+                    <div class="team-badge ${isHome ? 'home' : ''}">${t1}</div>
+                    <div class="vs-badge">vs</div>
+                    <div class="team-badge ${!isHome ? 'home' : ''}">${t2}</div>
+                </div>
+                <div class="match-details-small">
+                    <div>${match.date}</div>
+                    ${match.time ? `<div>${match.time}</div>` : ''}
+                    ${stadiumDisplay}
+                </div>
+                <div class="match-result-small">${resultText}</div>
+            </div>`;
+        }
+
+
+        /* ⭐️⭐️⭐️ دالة تبديل التبويبات الفرعية للنادي ⭐️⭐️⭐️ */
+        function switchClubTab(sport, tabName) {
+            document.querySelectorAll(`#club-content-${sport} .club-tab-content`).forEach(content => {
+                content.style.display = 'none';
+            });
+            document.querySelectorAll(`#club-content-${sport} .club-tab-button`).forEach(button => {
+                button.classList.remove('active');
+            });
+
+            const content = document.getElementById(`club-content-${sport}-${tabName}`);
+            const button = document.getElementById(`club-button-${sport}-${tabName}`);
+
+            if (content) content.style.display = 'block';
+            if (button) button.classList.add('active');
+
+            const sportTabs = document.querySelector('#clubProfileSection .match-tabs');
+            if (sportTabs) {
+                if (tabName === 'news') {
+                    sportTabs.style.display = 'none';
+                } else {
+                    sportTabs.style.display = 'flex';
+                }
+            }
+        }
+
+        /* ⭐️⭐️⭐️ دالة تبديل الرياضات داخل ملف النادي ⭐️⭐️⭐️ */
+        function switchClubSportTab(sport) {
+            document.querySelectorAll('.club-sport-content').forEach(content => {
+                content.style.display = 'none';
+            });
+            document.querySelectorAll('#clubProfileSection .tab').forEach(button => {
+                button.classList.remove('active');
+            });
+
+            const content = document.getElementById(`club-content-${sport}`);
+            const button = document.querySelector(`#clubProfileSection .tab[data-sport="${sport}"]`);
+
+            if (content) content.style.display = 'block';
+            if (button) button.classList.add('active');
+
+            switchClubTab(sport, 'general');
+        }
+
+
+        /**
+         * تطبق جميع الانتقالات المسجلة على clubDetailsData.
+         */
+        function processTransfers() {
+            console.log("--- بدء معالجة الانتقالات ---");
+            const sports = ['football', 'basketball', 'volleyball', 'handball'];
+
+            sports.forEach(sportKey => {
+                const transfers = transfersData[sportKey] || [];
+
+                transfers.forEach(transfer => {
+                    const { player, from, to } = transfer;
+                    let playerMoved = null;
+                    let isNewSigning = false;
+
+                    // 1. محاولة الإزالة من النادي القديم (تنطبق على الانتقالات الداخلية)
+                    if (clubDetailsData[from] && clubDetailsData[from][sportKey]) {
+                        let oldSquad = clubDetailsData[from][sportKey].squad || [];
+                        const playerIndex = oldSquad.findIndex(p => p.name === player);
+
+                        if (playerIndex !== -1) {
+                            playerMoved = oldSquad.splice(playerIndex, 1)[0];
+                            // console.log(`✅ إزالة ${player} من ${from} بنجاح.`);
+                        }
+                    }
+
+                    // 2. إذا لم يتم نقله (إزالة) نبحث عن بيانات اللاعب في سجل الانتقال (توقيع جديد/انتقال خارجي)
+                    if (!playerMoved) {
+                        if (transfer.position) {
+                            playerMoved = {
+                                name: player,
+                                position: transfer.position,
+                                photoKey: transfer.photoKey || player,
+                                dob: transfer.dob || 'غير متوفر'
+                            };
+                            isNewSigning = true;
+                            // console.log(`🆕 تسجيل جديد: تم بناء بيانات ${player} من سجل الانتقال.`);
+                        }
+                    }
+
+                    // 3. إضافة اللاعب إلى النادي الجديد (TO)
+                    if (playerMoved && clubDetailsData[to]) {
+                        clubDetailsData[to][sportKey] = clubDetailsData[to][sportKey] || {};
+                        let newSquad = clubDetailsData[to][sportKey].squad = clubDetailsData[to][sportKey].squad || [];
+
+                        if (!newSquad.some(p => p.name === player)) {
+                            newSquad.push(playerMoved);
+                            // console.log(`✅ إضافة ${player} إلى ${to} بنجاح.`);
+                        } else {
+                            // console.warn(`⚠️ ${player} موجود بالفعل في ${to}.`);
+                        }
+                    } else if (playerMoved) {
+                        // console.error(`❌ فشل النقل/التسجيل: النادي الوجهة (${to}) غير موجود في البيانات الرئيسية.`);
+                    } else {
+                        if (!isNewSigning) {
+                            // console.warn(`❌ فشل المعالجة: اللاعب ${player} (من ${from}) لم يُعثر عليه في ناديه القديم، أو تنقصه بيانات (المركز/التاريخ) للتسجيل الجديد.`);
+                        }
+                    }
+                });
+            });
+            console.log("--- إنهاء معالجة الانتقالات ---");
+        }
+
+
+        /* ⭐️⭐️⭐️ دالة عرض تفاصيل النادي الرئيسية (Club Profile) - المُعدَّلة ⭐️⭐️⭐️ */
+        function displayClubDetails(clubName) {
+            /*
+                MULTIPLE MySQL QUERIES:
+                
+                1. GET CLUB BASIC INFO:
+                SELECT c.* FROM clubs WHERE name = ? COLLATE utf8mb4_unicode_ci;
+                
+                2. GET CLUB DETAILS FOR EACH SPORT:
+                SELECT cd.* FROM club_details cd
+                WHERE cd.club_id = (SELECT id FROM clubs WHERE name = ?) 
+                AND cd.sport = ?;
+                
+                3. GET CLUB SQUAD:
+                SELECT p.* FROM players p
+                WHERE p.club_id = (SELECT id FROM clubs WHERE name = ?)
+                AND p.sport = ?
+                ORDER BY p.position;
+                
+                4. GET CLUB STANDINGS:
+                SELECT s.* FROM standings s
+                WHERE s.club_id = (SELECT id FROM clubs WHERE name = ?)
+                AND s.sport = ?;
+                
+                5. GET CLUB MATCHES (UPCOMING):
+                SELECT m.*, c1.name as home_team, c2.name as away_team
+                FROM matches m
+                WHERE (m.home_team_id = ? OR m.away_team_id = ?)
+                AND m.sport = ?
+                AND m.status IN ('upcoming', 'ongoing')
+                ORDER BY m.match_date;
+                
+                6. GET CLUB RESULTS (RECENT):
+                SELECT m.*, c1.name as home_team, c2.name as away_team
+                FROM matches m
+                WHERE (m.home_team_id = ? OR m.away_team_id = ?)
+                AND m.sport = ?
+                AND m.status = 'completed'
+                ORDER BY m.match_date DESC
+                LIMIT 5;
+                
+                الوصف: عرض ملف شامل للنادي
+                - جلب معلومات النادي الأساسية
+                - جلب تفاصيل النادي لكل رياضة
+                - جلب قائمة اللاعبين والمدرب
+                - جلب المباريات القادمة والنتائج الأخيرة
+                - عرض ترتيب النادي في الدوري
+            */
+            
+            const clubData = clubDetailsData[clubName];
+            const clubProfileSection = document.getElementById('clubProfileSection');
+            const sports = ['football', 'basketball', 'volleyball', 'handball'];
+
+            if (!clubData || !clubProfileSection) {
+                if (suggestionsList) {
+                    suggestionsList.innerHTML = `<div class="suggestion-item error">لا توجد تفاصيل كاملة للنادي ${clubName}.</div>`;
+                    suggestionsList.style.display = 'block';
+                }
+                return;
+            }
+            showSection('clubProfileSection');
+            document.querySelectorAll('.match-tabs').forEach(tab => { tab.style.display = 'none'; });
+            const mainNav = document.querySelector('.main-nav');
+            if (mainNav) { mainNav.style.display = 'none'; }
+            const searchBar = document.querySelector('.search-bar');
+            if (searchBar) searchBar.style.display = 'none';
+            if (searchInput) searchInput.value = '';
+            if (suggestionsList) suggestionsList.style.display = 'none';
+
+            const backBtn = document.getElementById('backToHomeBtn');
+            if (backBtn) backBtn.style.display = 'none';
+
+            let sportTabsHTML = '';
+            let sportContentHTML = '';
+            let availableSports = [];
+
+            let clubNewsHTML = '';
+            try {
+                const savedNews = localStorage.getItem('newsData');
+                const newsData = savedNews ? JSON.parse(savedNews) : newsDataDefault;
+                const clubNews = newsData.filter(news => (news.title && news.title.includes(clubName)) || (news.summary && news.summary.includes(clubName)));
+                clubNewsHTML = clubNews.map(news => `
+                    <div class="news-card">
+                        <h3>${news.title}</h3>
+                        <p>${news.summary}</p>
+                    </div>
+                `).join('');
+            } catch (e) {
+                console.error('خطأ في تحميل أخبار النادي:', e);
+            }
+
+            sports.forEach(sportKey => {
+                const details = clubData[sportKey];
+                const hasWeeklyMatches = (matches[sportKey] || []).some(m => m.teams.includes(clubName)) || 
+                                       (sportResults[sportKey] || []).some(r => r.team1 === clubName || r.team2 === clubName);
+                const hasChampionshipMatches = (additionalTournaments[sportKey]?.libyaCup || []).some(m => m.teams.includes(clubName)) || 
+                                             (additionalTournaments[sportKey]?.libyaSuperCup || []).some(m => m.teams.includes(clubName));
+                if (!details && !hasChampionshipMatches && !hasWeeklyMatches) {
+                    return;
+                }
+                availableSports.push(sportKey);
+
+                const sportName = sportNameFromKey(sportKey);
+                const iconSrc = sportIcons[sportKey];
+
+                sportTabsHTML += `<button class="tab" data-sport="${sportKey}" onclick="switchClubSportTab('${sportKey}')" data-i18n="${sportKey}">
+                <div class="sport-icon-container"><img src="${iconSrc}" alt="${sportName}" class="sport-icon"></div>
+                <span>${sportName}</span>
+            </button>
+        `;
+                let squadHTML = '';
+                if (sportKey === 'football') {
+                    const categorizedSquad = {
+                        'حراسة المرمى': [], 'خط الدفاع': [], 'خط الوسط': [], 'خط الهجوم': []
+                    };
+                    (details?.squad || []).forEach(player => {
+                        const position = player.position || 'غير محدد';
+                        if (position.includes('حارس')) categorizedSquad['حراسة المرمى'].push(player);
+                        else if (position.includes('دفاع') || position.includes('ظهير')) categorizedSquad['خط الدفاع'].push(player);
+                        else if (position.includes('وسط') || position.includes('جناح') || position.includes('صانع')) categorizedSquad['خط الوسط'].push(player);
+                        else if (position.includes('هجوم') || position.includes('مهاجم')) categorizedSquad['خط الهجوم'].push(player);
+                        else categorizedSquad['خط الوسط'].push(player);
+                    });
+                    for (const category in categorizedSquad) {
+                        const players = categorizedSquad[category];
+                        if (players.length > 0) {
+                            squadHTML += `<h4 class="category-header">${category} (${players.length})</h4>`;
+                            squadHTML += `<div class="squad-category-list">`;
+                            squadHTML += players.map(player => {
+                                const photo = safePlayerPhoto(player.photoKey || player.name);
+                                const age = calculateAge(player.dob);
+                                return `<div class="player-card">
+                                <img src="${photo}" alt="${player.name}" onerror="this.src='${safePlayerPhoto("default_player.jpg")}'">
+                                <h4>${player.name}</h4>
+                                <p>${player.position}</p>
+                                ${player.dob ? `<p class="player-age">العمر: ${age}</p>` : ''} </div>`;
+                            }).join('');
+                            squadHTML += `</div>`;
+                        }
+                    }
+                } else {
+                    squadHTML = (details?.squad || []).map(player => {
+                        const photo = safePlayerPhoto(player.photoKey || player.name);
+                        const age = calculateAge(player.dob);
+                        return `<div class="player-card">
+                        <img src="${photo}" alt="${player.name}" onerror="this.src='${safePlayerPhoto("default_player.jpg")}'">
+                        <h4>${player.name}</h4>
+                        <p>${player.position}</p>
+                        ${player.dob ? `<p class="player-age">العمر: ${age}</p>` : ''} </div>`;
+                    }).join('');
+                }
+
+                const resultsArray = getRecentResultsFromMain(clubName, sportKey);
+                const upcomingArray = getUpcomingMatchesFromMain(clubName, sportKey);
+
+                const resultsHTML = resultsArray.map(match => buildResultCard(clubName, match)).join('');
+                const upcomingHTML = upcomingArray.map(match => buildUpcomingCard(clubName, match)).join('');
+
+
+                sportContentHTML += `<div id="club-content-${sportKey}" class="club-sport-content" style="display:none;">
+                <div class="club-navigation-tabs">
+                    <button class="club-tab-button" id="club-button-${sportKey}-general" onclick="switchClubTab('${sportKey}', 'general')" data-i18n="club-overview">${getTranslation('club-overview')}</button>
+                    <button class="club-tab-button" id="club-button-${sportKey}-upcoming" onclick="switchClubTab('${sportKey}', 'upcoming')" data-i18n="upcoming-matches">${getTranslation('upcoming-matches')}</button>
+                    <button class="club-tab-button" id="club-button-${sportKey}-results" onclick="switchClubTab('${sportKey}', 'results')" data-i18n="latest-matches">${getTranslation('latest-matches')}</button>
+                    <button class="club-tab-button" id="club-button-${sportKey}-squad" onclick="switchClubTab('${sportKey}', 'squad')" data-i18n="players-list">${getTranslation('players-list')}</button>
+                    <button class="club-tab-button" id="club-button-${sportKey}-news" onclick="switchClubTab('${sportKey}', 'news')" data-i18n="club-news">${getTranslation('club-news')}</button>
+                </div>
+
+                <div class="club-header">
+                    <img src="${safeTeamLogo(clubName)}" alt="${clubName} Logo" class="profile-logo" onerror="this.src='${safeTeamLogo('default')}'">
+                    <h1>${clubName}</h1>
+                </div>
+
+                <div id="club-content-${sportKey}-general" class="club-tab-content" style="display:none;">
+                    ${details ? `<div class="info-box">
+                        <strong>${getTranslation('stadium')}:</strong> <span>${details.stadium || 'غير متوفر'}</span>
+                        <img src="${safeStadiumImage(details.stadium)}" alt="${details.stadium}" class="stadium-preview" onerror="this.src='${safeStadiumImage('default')}'">
+                    </div>
+                    <div class="info-box">
+                        <strong>${getTranslation('coach')}:</strong> <span>${details.coach || 'لم يتم التعيين'}</span>
+                        ${details.coach && details.coachImage ? `<div style="margin-top: 10px;"><img src="${details.coachImage}" alt="${details.coach}" class="coach-preview" style="max-width: 150px; max-height: 150px; border-radius: 8px;" onerror="this.src='${safeStadiumImage('default')}'"></div>` : ''}
+                    </div>` : '<p class="muted">معلومات النادي غير متوفرة لهذه الرياضة</p>'}
+                </div>
+
+                <div id="club-content-${sportKey}-upcoming" class="club-tab-content" style="display:none;">
+                    <h3 data-club-title="upcoming-matches" data-sport="${sportKey}">${getTranslation('upcoming-matches', sportKey)}</h3>
+                    <div class="club-upcoming-list">
+                        ${upcomingHTML || '<p class="muted">' + getTranslation('no-upcoming') + '</p>'}
+                    </div>
+                </div>
+
+                <div id="club-content-${sportKey}-results" class="club-tab-content" style="display:none;">
+                    <h3 data-club-title="latest-matches" data-sport="${sportKey}">${getTranslation('latest-matches', sportKey)}</h3>
+                    <div class="club-matches-list">
+                        ${resultsHTML || '<p class="muted">' + getTranslation('no-results') + '</p>'}
+                    </div>
+                </div>
+
+                <div id="club-content-${sportKey}-squad" class="club-tab-content" style="display:none;">
+                    <h3 data-club-title="players-list" data-sport="${sportKey}">${getTranslation('players-list', sportKey)}</h3>
+                    <div class="squad-list ${sportKey === 'football' ? 'football-squad-categorized' : ''}">
+                        ${squadHTML || '<p class="muted">' + getTranslation('no-players') + '</p>'}
+                    </div>
+                </div>
+
+                <div id="club-content-${sportKey}-news" class="club-tab-content" style="display:none;">
+                    <h3 data-club-title="club-news">${getTranslation('club-news')}</h3>
+                    <div class="club-news-list">
+                        ${clubNewsHTML || '<p class="muted">' + getTranslation('no-news') + '</p>'}
+                    </div>
+                </div>
+            </div>
+        `;
+            });
+
+    clubProfileSection.innerHTML = `<button id="backToHomeBtn" onclick="showSection(previousSection)" title="${getTranslation('back-btn')}" data-i18n="back-btn"
+            style="position:absolute; top:10px; right:10px; border-radius:5px; width:auto; min-width:60px; height:40px; background:#007bff; color:white; border:2px solid #007bff; cursor:pointer; font-size:16px; box-shadow:inset 0 2px 4px rgba(0,0,0,0.3); z-index:1000;">${getTranslation('back-btn')}</button>
+
+        <div class="club-sports-container">
+            ${sportContentHTML}
+        </div>
+
+        <div class="match-tabs" role="tablist" aria-label="تبويبات الرياضات" style="width: 100%;">
+            ${sportTabsHTML}
+        </div>
+    `;
+
+    if (availableSports.length > 0) {
+        switchClubSportTab(availableSports[0]);
+    } else {
+        clubProfileSection.innerHTML = ` <div class="club-header">
+            <img src="${safeTeamLogo(clubName)}" alt="${clubName} Logo" class="profile-logo" onerror="this.src='${safeTeamLogo('default')}'">
+            <h1>${clubName}</h1>
+        </div>
+        <p class="muted no-data-message">لا توجد بيانات رياضية متاحة لهذا النادي حالياً.</p>
+        `;
+    }
+        }
+
+        /* ========================================
+           دوال عرض المحتوى الرئيسي
+           ======================================== */
+
+        /**
+         * دالة renderMatches: عرض مباريات الأسبوع لرياضة معينة
+         * - تجلب البيانات من matchesData
+         * - تبني بطاقات المباريات مع الصور والشعارات
+         * - تعرض التفاصيل (الموقع، التاريخ، الوقت)
+         * 
+         * @param {string} sport - نوع الرياضة (football, basketball, volleyball, handball)
+         */
+        function renderMatches(sport) {
+            /*
+                MySQL QUERY:
+                SELECT m.*, c1.name as home_team, c2.name as away_team, s.name as stadium
+                FROM matches m
+                JOIN clubs c1 ON m.home_team_id = c1.id
+                JOIN clubs c2 ON m.away_team_id = c2.id
+                LEFT JOIN stadiums s ON m.stadium_id = s.id
+                WHERE m.sport = ?
+                AND m.match_date >= CURDATE()
+                AND m.status IN ('upcoming', 'ongoing')
+                ORDER BY m.match_date, m.match_time;
+                
+                الوصف: جلب مباريات الأسبوع القادمة
+                - sport: نوع الرياضة
+                - match_date >= CURDATE(): مباريات من اليوم فما فوق
+                - status: فقط المباريات القادمة والجارية
+                - ترتيب حسب التاريخ والوقت
+            */
+            
+            const container = document.getElementById('matches-container');
+            if (!container) return;
+            container.innerHTML = '';
+
+            const sportName = sportNameFromKey(sport);
+
+            // 🔹 قلب المصفوفة لعرض أحدث مباراة أولًا
+            const sportMatches = [...(matches[sport] || [])].reverse();
+
+            sportMatches.forEach(m => {
+                const [t1, t2] = m.teams.split('vs').map(x => x.trim());
+                const stadiumImg = safeStadiumImage(m.stadium);
+                const card = document.createElement('div');
+                card.className = 'match-card';
+                card.innerHTML = `
+        <div class="match-header desktop-only">
+            <img src="${safeLeagueLogo(sport)}" alt="${sportName}" class="league-center-logo">
+        </div>
+        <div class="stadium-image desktop-only">
+            <img src="${stadiumImg}" alt="${m.stadium}" onerror="this.src='${safeStadiumImage('default')}'">
+        </div>
+        <div class="match-body">
+            <div class="team left">
+                <img src="${safeTeamLogo(t1)}" alt="${t1}" onerror="this.src='${safeTeamLogo('default')}'">
+                <span>${t1}</span>
+            </div>
+            <div class="match-info">
+                <div class="mobile-vs">vs</div>
+                <div class="info-content">
+                    <span class="time">${m.time}</span>
+                    <span class="date desktop-inline">${m.date || 'غير محدد'}</span>
+                    <span class="stadium desktop-inline">${m.stadium}</span>
+                </div>
+            </div>
+            <div class="team right">
+                <img src="${safeTeamLogo(t2)}" alt="${t2}" onerror="this.src='${safeTeamLogo('default')}'">
+                <span>${t2}</span>
+            </div>
+        </div>
+    `;
+                container.appendChild(card);
+            });
+
+            if (sportMatches.length === 0) {
+                const p = document.createElement('p');
+                p.textContent = getTranslation('no-upcoming');
+                container.appendChild(p);
+            }
+
+
+        }
+
+
+        /* ---------- عرض النتائج ---------- */
+        function renderResults() {
+            /*
+                MySQL QUERY:
+                SELECT m.*, c1.name as home_team, c2.name as away_team, s.name as stadium
+                FROM matches m
+                JOIN clubs c1 ON m.home_team_id = c1.id
+                JOIN clubs c2 ON m.away_team_id = c2.id
+                LEFT JOIN stadiums s ON m.stadium_id = s.id
+                WHERE m.sport = ?
+                AND m.status = 'completed'
+                ORDER BY m.match_date DESC
+                LIMIT 20;
+                
+                الوصف: جلب النتائج النهائية للمباريات المنتهية
+                - status = 'completed': فقط المباريات التي انتهت
+                - ترتيب من الأحدث إلى الأقدم
+                - عرض آخر 20 نتيجة
+                - تجميع بيانات الفريقين والملعب
+            */
+            
+            const container = document.getElementById('results-container');
+            if (!container) return;
+            container.innerHTML = '';
+
+            for (const sport in sportResults) {
+                const sportName = sportNameFromKey(sport);
+                const section = document.createElement('div');
+                section.id = 'results-' + sport;
+                section.className = 'sport-results';
+                section.style.display = 'none';
+                section.innerHTML = `
+        <div class="sport-header">
+            <img src="${safeLeagueLogo(sport)}" class="league-logo-centered" alt="${sportName}" onerror="this.src='${safeLeagueLogo('default')}'">
+            <h3>${sportName}</h3>
+        </div>
+    `;
+
+                // 🔹 قلب المصفوفة لعرض أحدث النتائج أولًا
+                const matches = [...(sportResults[sport] || [])].reverse();
+
+                matches.forEach(m => {
+                    const card = document.createElement('div');
+                    card.className = 'match-card match-results-card';
+                    card.innerHTML = `
+            <div class="match-body">
+                <div class="team left">
+                    <img src="${safeTeamLogo(m.team1)}" alt="${m.team1}" onerror="this.src='${safeTeamLogo('default')}'">
+                    <span>${m.team1}</span>
+                </div>
+                <div class="match-info">
+                    <span class="score">${m.score}</span>
+                </div>
+                <div class="team right">
+                    <img src="${safeTeamLogo(m.team2)}" alt="${m.team2}" onerror="this.src='${safeTeamLogo('default')}'">
+                    <span>${m.team2}</span>
+                </div>
+            </div>
+        `;
+                    section.appendChild(card);
+                });
+
+                container.appendChild(section);
+            }
+
+
+        }
+
+
+        /* ---------- سوق الانتقالات ---------- */
+        function buildTransfersList(sport) {
+            /*
+                MySQL QUERY:
+                SELECT t.*, p.name as player_name, c1.name as from_club, c2.name as to_club
+                FROM transfers t
+                JOIN players p ON t.player_id = p.id
+                LEFT JOIN clubs c1 ON t.from_club_id = c1.id
+                JOIN clubs c2 ON t.to_club_id = c2.id
+                WHERE t.sport = ?
+                ORDER BY t.transfer_date DESC
+                LIMIT 10;
+                
+                الوصف: جلب آخر الانتقالات لرياضة معينة
+                - sport: نوع الرياضة
+                - تجميع بيانات اللاعب والأندية
+                - ترتيب من الأحدث إلى الأقدم
+                - عرض آخر 10 انتقالات
+            */
+            
+            const container = document.getElementById('transfer-list-container');
+            if (!container) return;
+            container.innerHTML = '';
+
+            const arr = transfersData[sport] || [];
+            if (arr.length === 0) {
+                container.innerHTML = `<p class="muted">${getTranslation('no-data')}</p>`;
+                return;
+            }
+
+            // 🔹 قلب المصفوفة لتظهر آخر انتقال أولًا
+            const orderedArr = [...arr].reverse();
+
+            orderedArr.forEach(t => {
+                const photo = safePlayerPhoto(t.photoKey);
+                const card = document.createElement('div');
+                card.className = 'transfer-card';
+                card.innerHTML = `
+        <img src="${photo}" alt="${t.player}" onerror="this.src='${safePlayerPhoto("default_player.jpg")}'">
+        <div class="transfer-info">
+            <h4>${t.player}</h4>
+            <p class="from-to">
+                <img src="${safeTeamLogo(t.from)}" class="club-logo" alt="${t.from}"> 
+                <span class="arrow-icon">←</span> 
+                <img src="${safeTeamLogo(t.to)}" class="club-logo" alt="${t.to}">
+            </p>
+        </div>
+    `;
+                container.appendChild(card);
+            });
+
+
+        }
+
+
+        /**
+         * دالة renderRanking: عرض جدول ترتيب الدوري
+         * - تجلب بيانات الترتيب حسب الرياضة
+         * - تفرز الفرق حسب النقاط (من الأعلى للأقل)
+         * - تبني جدول HTML يعرض المركز والفريق والنقاط
+         * 
+         * @param {string} sport - نوع الرياضة
+         */
+        function renderRanking(sport) {
+            /*
+                MySQL QUERY:
+                SELECT s.*, c.name as club_name, c.logo_url
+                FROM standings s
+                JOIN clubs c ON s.club_id = c.id
+                WHERE s.sport = ?
+                ORDER BY s.points DESC, s.goal_difference DESC, s.goals_for DESC;
+                
+                الوصف: جلب ترتيب الدوري لرياضة معينة
+                - sport: نوع الرياضة
+                - ترتيب الفرق حسب النقاط (من الأعلى إلى الأقل)
+                - في حالة المساواة: ترتيب حسب الفرق في الأهداف (goal_difference)
+                - في حالة التساوي أيضاً: ترتيب حسب الأهداف المسجلة (goals_for)
+            */
+            
+            const container = document.getElementById('ranking-container');
+            if (!container) return;
+            container.innerHTML = '';
+
+            // 🔹 فرز الفرق حسب النقاط من الأعلى إلى الأقل
+            const sortedRankings = [...(sportRankings[sport] || [])].sort((a, b) => b.points - a.points);
+
+            const rows = sortedRankings.map((item, index) => `<tr>
+        <td>${index + 1}</td>
+        <td>${item.team}</td>
+        <td>${item.points}</td>
+    </tr>`).join('');
+
+            const table = document.createElement('table');
+            table.className = 'ranking-table';
+            table.innerHTML = `<thead>
+        <tr>
+            <th>المركز</th>
+            <th>الفريق</th>
+            <th>النقاط</th>
+        </tr>
+    </thead>
+    <tbody>
+        ${rows}
+    </tbody>
+`;
+            container.appendChild(table);
+        }
+
+        /* ⭐️⭐️⭐️ دالة توحيد تبديل تبويبات الرياضات الرئيسية ⭐️⭐️⭐️ */
+        function switchMainSportTab(e, sportKey, sectionId) {
+            const currentSection = document.getElementById(sectionId);
+            if (!currentSection) return;
+            currentSection.querySelectorAll('.match-tabs .tab').forEach(t => t.classList.remove('active'));
+            if (e && e.currentTarget) e.currentTarget.classList.add('active');
+            
+            const sectionHeader = currentSection.querySelector('[data-club-title]');
+            if (sectionHeader) {
+                sectionHeader.setAttribute('data-sport', sportKey);
+                const key = sectionHeader.getAttribute('data-club-title');
+                const lang = currentLanguage;
+                if (translations[lang][key]) {
+                    let text = translations[lang][key];
+                    const sportName = getSportName(sportKey);
+                    text += ` - ${sportName}`;
+                    sectionHeader.textContent = text;
+                }
+            }
+            
+            if (sectionId === 'matches') {
+                currentMatchesSport = sportKey;
+                renderMatches(sportKey);
+            } else if (sectionId === 'clubs') {
+                currentResultsSport = sportKey;
+                document.querySelectorAll('.sport-results').forEach(r => r.style.display = 'none');
+                const el = document.getElementById('results-' + sportKey);
+                if (el) el.style.display = 'block';
+            } else if (sectionId === 'ranking') {
+                currentRankingSport = sportKey;
+                renderRanking(sportKey);
+            } else if (sectionId === 'transfers') {
+                currentTransfersSport = sportKey;
+                buildTransfersList(sportKey);
+            }
+        }
+
+        /* 💡 وظيفة مساعدة لتحديث أزرار الـ HTML عند تحميل الصفحة أو الانتقال بين الأقسام */
+        function setupSportTabs(sectionId) {
+            const section = document.getElementById(sectionId);
+            if (!section) return;
+            section.querySelectorAll('.match-tabs .tab').forEach(button => {
+                const sport = button.getAttribute('data-sport');
+                button.setAttribute('onclick', `switchMainSportTab(event, '${sport}', '${sectionId}')`);
+                button.classList.add('tab');
+                button.classList.remove('active');
+            });
+        }
+
+
+        /* ========================================
+           دالة التحكم بعرض الأقسام المختلفة
+           ======================================== */
+
+        /**
+         * دالة showSection: تتحكم في عرض/إخفاء الأقسام المختلفة
+         * - تخفي جميع الأقسام وتعرض القسم المطلوب فقط
+         * - تهيئ التبويبات والمحتوى حسب نوع القسم
+         * 
+         * @param {string} section - معرف القسم المراد عرضه
+         */
+        function showSection(section) {
+            // حفظ القسم السابق (ما لم يكن ملف النادي)
+            if (section !== 'clubProfileSection') {
+                previousSection = section;
+            }
+
+            // إخفاء جميع الأقسام أولاً
+            document.querySelectorAll('.content-section').forEach(sec => sec.style.display = 'none');
+
+            // عرض القسم المختار
+            const el = document.getElementById(section);
+            if (el) el.style.display = 'block';
+
+            // تحميل الأخبار عند عرض قسم الأخبار
+            if (section === 'news') {
+                loadAndDisplayNews();
+            }
+
+            // إظهار/إخفاء الشريط العلوي
+            const mainNav = document.querySelector('.main-nav');
+            if (mainNav) {
+                if (section === 'clubProfileSection') {
+                    mainNav.style.display = 'none';
+                } else {
+                    mainNav.style.display = '';
+                }
+            }
+
+            // إظهار شريط البحث (ما لم يكن ملف النادي)
+            const searchBar = document.querySelector('.search-bar');
+            if (section !== 'clubProfileSection' && searchBar) {
+                searchBar.style.display = '';
+            }
+
+            const backBtn = document.getElementById('backToHomeBtn');
+            if (section !== 'clubProfileSection' && backBtn) {
+                backBtn.style.display = 'block';
+            }
+
+            // تحديد الأقسام التي تحتوي على تبويبات رياضات
+            const sectionsWithTabs = ['matches', 'clubs', 'ranking', 'transfers'];
+            const sectionsWithSportTabs = ['matches', 'clubs', 'ranking', 'transfers', 'tournaments'];
+
+            // إظهار/إخفاء تبويبات الرياضات حسب نوع القسم
+            document.querySelectorAll('.match-tabs').forEach(tab => {
+                tab.style.display = sectionsWithSportTabs.includes(section) ? '' : 'none';
+            });
+
+            // معالجة خاصة للأقسام التي تحتوي على تبويبات رياضات
+            if (sectionsWithTabs.includes(section)) {
+                // تهيئة التبويبات وتعيين الرياضة الافتراضية (كرة القدم)
+                setupSportTabs(section);
+                const defaultSport = 'football';
+                const defaultTab = document.querySelector(`#${section} .tab[data-sport="${defaultSport}"]`);
+
+                if (defaultTab) {
+                    defaultTab.classList.add('active');
+                    switchMainSportTab(null, defaultSport, section);
+                } else {
+                    switchMainSportTab(null, defaultSport, section);
+                }
+            }
+            // معالجة خاصة للبطولات (كأس ليبيا والسوبر)
+            else if (section === 'tournaments') {
+                const currentSport = currentTournamentSport || 'football';
+                const defaultSportTab = document.querySelector(`#${section} .tab[data-sport="${currentSport}"]`);
+                if (defaultSportTab) {
+                    defaultSportTab.classList.add('active');
+                } else {
+                    currentTournamentSport = 'football';
+                    const footballTab = document.querySelector(`#${section} .tab[data-sport="football"]`);
+                    if (footballTab) footballTab.classList.add('active');
+                }
+                const defaultTournament = 'libyaCup-matches';
+                switchTournamentTab(defaultTournament);
+            }
+        }
+
+        /* ========================================
+           دوال الوضع الليلي/النهاري
+           ======================================== */
+
+        // عنصر مربع اختيار الوضع الليلي
+        const darkModeToggle = document.getElementById('darkModeToggle');
+
+        /**
+         * دالة تبديل قائمة الإعدادات
+         * تظهر أو تخفي الشريط الجانبي للإعدادات بناءً على حالته الحالية
+         * المعاملات: لا توجد
+         * القيمة المرجعة: void
+         */
+        function toggleSettingsMenu() {
+            // الحصول على عنصر قائمة الإعدادات الجانبية
+            const sidebar = document.getElementById('settingsSidebar');
+            
+            // تبديل فئة 'active' لإظهار/إخفاء القائمة
+            sidebar.classList.toggle('active');
+        }
+
+        function toggleModeMobile() {
+            const isChecked = document.getElementById('mobileDarkModeToggle').checked;
+            document.body.classList.toggle('dark-mode', isChecked);
+            // مزامنة الزر الرئيسي
+            if (darkModeToggle) darkModeToggle.checked = isChecked;
+            try { localStorage.setItem('darkMode', isChecked ? 'enabled' : 'disabled'); } catch (e) { }
+        }
+
+        function toggleMobileMenu() {
+            document.getElementById('mobileMenu').classList.toggle('active');
+            document.getElementById('mobileMenuOverlay').classList.toggle('active');
+        }
+
+        // تحديث دالة applySaved لتشمل زر الموبايل
+        function applySaved() {
+            try {
+                const saved = localStorage.getItem('darkMode');
+                const on = saved === 'enabled';
+                document.body.classList.toggle('dark-mode', on);
+                if (darkModeToggle) darkModeToggle.checked = on;
+                const mobileToggle = document.getElementById('mobileDarkModeToggle');
+                if (mobileToggle) mobileToggle.checked = on;
+            } catch (e) {
+                if (darkModeToggle) darkModeToggle.checked = false;
+            }
+        }
+
+        /**
+         * دالة تبديل الوضع الليلي والنهاري
+         * تقرأ حالة مربع اختيار الوضع الليلي وتطبق الأسلوب المناسب
+         * تحفظ اختيار المستخدم في التخزين المحلي
+         * المعاملات: لا توجد
+         * القيمة المرجعة: void
+         */
+        function toggleMode() {
+            // قراءة حالة مربع اختيار الوضع الليلي
+            const isChecked = darkModeToggle.checked;
+            
+            // إضافة أو إزالة فئة dark-mode من عنصر الصفحة (body)
+            // إذا كان checked، أضف dark-mode، وإلا أزله
+            document.body.classList.toggle('dark-mode', isChecked);
+            
+            // محاولة حفظ الاختيار في التخزين المحلي
+            try { 
+                localStorage.setItem('darkMode', isChecked ? 'enabled' : 'disabled'); 
+            } catch (e) { 
+                // في حالة الفشل (مثل امتلاء التخزين)، تجاهل الخطأ
+            }
+        }
+
+        /* ========================================
+           دوال تهيئة البطولات
+           ======================================== */
+
+        /**
+         * دالة initializeTournamentData: تهيئة بيانات البطولات
+         * - تنشئ بطولات افتراضية لكل رياضة إذا لم تكن موجودة
+         * - تحمل البيانات من localStorage
+         * - تعد هياكل البيانات للاستخدام
+         */
+        function initializeTournamentData() {
+            const sportTeams = {
+                football: {
+                    r16: ["الأهلي طرابلس", "الاتحاد", "المدينة", "الأولمبي", "الأهلي بنغازي", "السويحلي", "الخمس", "الترسانة", "النصر", "الهلال", "الأخضر", "الاتحاد المصراتي", "الظهرة", "أبو سليم", "الصقور", "التحدي"],
+                    super: ["الأهلي طرابلس", "المدينة"]
+                },
+                basketball: {
+                    r16: ["أهلي سلة", "اتحاد سلة", "مدينة سلة", "أولمبي سلة", "أهلي بنغازي سلة", "السويحلي سلة", "خمس سلة", "ترسانة سلة", "نصر سلة", "هلال سلة", "أخضر سلة", "اتحاد مصراتي سلة", "ظهرة سلة", "أبو سليم سلة", "صقور سلة", "تحدي سلة"],
+                    super: ["أهلي سلة", "مدينة سلة"]
+                },
+                volleyball: {
+                    r16: ["أهلي طائرة", "اتحاد طائرة", "مدينة طائرة", "أولمبي طائرة", "أهلي بنغازي طائرة", "السويحلي طائرة", "خمس طائرة", "ترسانة طائرة", "نصر طائرة", "هلال طائرة", "أخضر طائرة", "اتحاد مصراتي طائرة", "ظهرة طائرة", "أبو سليم طائرة", "صقور طائرة", "تحدي طائرة"],
+                    super: ["أهلي طائرة", "مدينة طائرة"]
+                },
+                handball: {
+                    r16: ["أهلي يد", "اتحاد يد", "مدينة يد", "أولمبي يد", "أهلي بنغازي يد", "السويحلي يد", "خمس يد", "ترسانة يد", "نصر يد", "هلال يد", "أخضر يد", "اتحاد مصراتي يد", "ظهرة يد", "أبو سليم يد", "صقور يد", "تحدي يد"],
+                    super: ["أهلي يد", "مدينة يد"]
+                }
+            };
+
+            const sports = ['football', 'basketball', 'volleyball', 'handball'];
+
+            sports.forEach(sport => {
+                const libyaCupKey = `libyaCupData_${sport}`;
+                const superCupKey = `libyaSuperCupData_${sport}`;
+
+                if (!localStorage.getItem(libyaCupKey)) {
+                    const teams = sportTeams[sport].r16;
+                    const defaultCupData = {
+                        round16: [
+                            { id: 1, team1: teams[0], team2: teams[1], date: "2025-01-10", time: "20:00", stadium: "ملعب طرابلس الدولي", winner: teams[0], played: true, score1: 2, score2: 1, status: "completed" },
+                            { id: 2, team1: teams[2], team2: teams[3], date: "2025-01-10", time: "18:00", stadium: "ملعب طرابلس الدولي", winner: teams[3], played: true, score1: 1, score2: 3, status: "completed" },
+                            { id: 3, team1: teams[4], team2: teams[5], date: "2025-01-11", time: "20:00", stadium: "ملعب بنغازي", winner: null, played: false },
+                            { id: 4, team1: teams[6], team2: teams[7], date: "2025-01-11", time: "18:00", stadium: "ملعب بنغازي", winner: null, played: false },
+                            { id: 5, team1: teams[8], team2: teams[9], date: "2025-01-12", time: "20:00", stadium: "ملعب طرابلس الدولي", winner: null, played: false },
+                            { id: 6, team1: teams[10], team2: teams[11], date: "2025-01-12", time: "18:00", stadium: "ملعب طرابلس الدولي", winner: null, played: false },
+                            { id: 7, team1: teams[12], team2: teams[13], date: "2025-01-13", time: "20:00", stadium: "ملعب بنغازي", winner: null, played: false },
+                            { id: 8, team1: teams[14], team2: teams[15], date: "2025-01-13", time: "18:00", stadium: "ملعب بنغازي", winner: null, played: false }
+                        ],
+                        quarterFinals: [
+                            { id: 1, team1: null, team2: null, date: "2025-03-01", time: "20:00", stadium: "ملعب طرابلس الدولي", winner: null, played: false },
+                            { id: 2, team1: null, team2: null, date: "2025-03-01", time: "18:00", stadium: "ملعب بنغازي", winner: null, played: false },
+                            { id: 3, team1: null, team2: null, date: "2025-03-02", time: "20:00", stadium: "ملعب طرابلس الدولي", winner: null, played: false },
+                            { id: 4, team1: null, team2: null, date: "2025-03-02", time: "18:00", stadium: "ملعب بنغازي", winner: null, played: false }
+                        ],
+                        semiFinals: [
+                            { id: 1, team1: null, team2: null, date: "2025-04-15", time: "20:00", stadium: "ملعب طرابلس الدولي", winner: null, played: false },
+                            { id: 2, team1: null, team2: null, date: "2025-04-16", time: "20:00", stadium: "ملعب بنغازي", winner: null, played: false }
+                        ],
+                        finals: [
+                            { id: 1, team1: null, team2: null, date: "2025-05-30", time: "20:00", stadium: "ملعب طرابلس الدولي", winner: null, played: false }
+                        ]
+                    };
+                    localStorage.setItem(libyaCupKey, JSON.stringify(defaultCupData));
+                }
+
+                if (!localStorage.getItem(superCupKey)) {
+                    const superTeams = sportTeams[sport].super;
+                    const defaultSuperCupData = {
+                        finals: [
+                            { id: 1, team1: superTeams[0], team2: superTeams[1], date: "2025-06-15", time: "20:00", stadium: "ملعب طرابلس الدولي", winner: superTeams[0], played: true, score1: 2, score2: 0, status: "completed" }
+                        ]
+                    };
+                    localStorage.setItem(superCupKey, JSON.stringify(defaultSuperCupData));
+                }
+            });
+
+
+        }
+
+        /* ========================================
+           التهيئة عند تحميل الصفحة
+           ======================================== */
+
+        /**
+         * حدث DOMContentLoaded: يتم تنفيذه عند اكتمال تحميل الصفحة
+         * يقوم بـ:
+         * 1. تطبيق الوضع المحفوظ (ليلي أو نهاري)
+         * 2. تهيئة بيانات البطولات
+         * 3. معالجة الانتقالات
+         * 4. إعداد التبويبات الرياضية
+         * 5. عرض القسم الافتراضي (مباريات الأسبوع)
+         */
+        document.addEventListener('DOMContentLoaded', () => {
+            // تطبيق الوضع المحفوظ (ليلي أو نهاري)
+            applySaved();
+
+            // تطبيق اللغة المحفوظة
+            applySavedLanguage();
+
+            // تهيئة بيانات البطولات (كأس ليبيا والسوبر)
+            initializeTournamentData();
+
+            // معالجة جميع الانتقالات بين الأندية
+            processTransfers();
+
+            // ربط زر الوضع الليلي بالدالة
+            if (darkModeToggle) darkModeToggle.addEventListener('change', toggleMode);
+
+            // تهيئة التبويبات الرياضية لجميع الأقسام
+            setupSportTabs('matches');
+            setupSportTabs('clubs');
+            setupSportTabs('ranking');
+            setupSportTabs('transfers');
+
+            // إنشاء محتوى النتائج (يتم مرة واحدة فقط)
+            renderResults();
+
+            // عرض القسم الافتراضي (مباريات الأسبوع)
+            showSection('matches');
+        });
+
+
+        /* ========================================
+           ربط الأحداث (Events) عند تحميل الصفحة
+           ======================================== */
+
+        // ربط حدث البحث أثناء الكتابة
+        document.getElementById('searchInput').addEventListener('input', handleSearchInput);
+
+        /* ⭐️⭐️⭐️ تحسينات لوحة المفاتيح والبحث ⭐️⭐️⭐️ */
+        document.getElementById('searchInput').addEventListener('keydown', function (e) {
+            const suggestions = document.getElementById('suggestions');
+            if (suggestions.style.display === 'none') {
+                currentFocus = -1; // إعادة تعيين التركيز عند إخفاء القائمة
+                return;
+            }
+
+            let x = suggestions.getElementsByClassName('suggestion-item');
+            if (e.key === 'ArrowDown') {
+                currentFocus++;
+                addActive(x);
+                e.preventDefault(); // منع تمرير الصفحة
+            } else if (e.key === 'ArrowUp') {
+                currentFocus--;
+                addActive(x);
+                e.preventDefault(); // منع تمرير الصفحة
+            } else if (e.key === 'Enter') {
+                e.preventDefault();
+                if (currentFocus > -1) {
+                    /* وإذا كان العنصر نشطًا، قم بمحاكاة النقر عليه: */
+                    if (x[currentFocus] && !x[currentFocus].classList.contains('no-result')) {
+                        x[currentFocus].click();
+                        currentFocus = -1; // إعادة تعيين التركيز
+                    }
+                } else {
+                    /* إذا ضغط المستخدم على Enter دون تحديد اقتراح، يتم البحث في النص المدخل */
+                    const finalQuery = this.value.trim();
+                    if (finalQuery && clubNames.includes(finalQuery)) {
+                        selectSuggestion(finalQuery);
+                    }
+                }
+            }
+        });
+        /* ⭐️⭐️⭐️ إخفاء القائمة عند النقر خارجها ⭐️⭐️⭐️ */
+        document.addEventListener('click', function (e) {
+            const searchBar = document.querySelector('.search-bar');
+            const suggestions = document.getElementById('suggestions');
+            if (!searchBar.contains(e.target) && suggestions && suggestions.style.display !== 'none') {
+                suggestions.style.display = 'none';
+            }
+        });
+
+
+        /* ---------- دوال بناء البطاقات المساعدة ---------- */
+        function buildResultCard(clubName, match) {
+            const opponent = match.opponent;
+            const details = clubDetailsData[clubName]
+            const stadium = match.stadium || details?.football?.stadium || details?.basketball?.stadium || details?.volleyball?.stadium || details?.handball?.stadium;
+
+            let matchTypeLabel = '';
+            if (match.matchType === 'league') {
+                matchTypeLabel = 'مباراة دوري';
+            } else if (match.matchType === 'cup') {
+                matchTypeLabel = `مباراة كأس - ${match.stage}`;
+            } else if (match.matchType === 'superCup') {
+                matchTypeLabel = 'مباراة السوبر';
+            }
+
+            return `<div class="match-card result-club-card">
+            <div class="match-header"><span class="club-profile-date">${match.date}</span></div>
+            ${matchTypeLabel ? `<div class="match-type-label" style="background: var(--card); padding: 8px; text-align: center; font-size: 12px; color: var(--text); border-radius: 4px;">${matchTypeLabel}</div>` : ''}
+            <div class="match-body">
+                <div class="team left">
+                    <img src="${safeTeamLogo(clubName)}" alt="${clubName}" onerror="this.src='${safeTeamLogo('default')}'">
+                    <span>${clubName}</span>
+                </div>
+                <div class="match-info">
+                    <span class="score-result">النتيجة: ${match.result}</span>
+                    ${stadium ? `<span class="stadium-name-small">${stadium}</span>` : ''}
+                </div>
+                <div class="team right">
+                    <img src="${safeTeamLogo(opponent)}" alt="${opponent}" onerror="this.src='${safeTeamLogo('default')}'">
+                    <span>${opponent}</span>
+                </div>
+            </div>
+        </div>
+    `;
+        }
+
+        function buildUpcomingCard(clubName, match) {
+            const opponent = match.opponent;
+            const details = clubDetailsData[clubName]
+            const stadium = match.stadium || details?.football?.stadium || details?.basketball?.stadium || details?.volleyball?.stadium || details?.handball?.stadium;
+            const stadiumImg = safeStadiumImage(stadium);
+
+            let matchTypeLabel = '';
+            if (match.matchType === 'league') {
+                matchTypeLabel = 'مباراة دوري';
+            } else if (match.matchType === 'cup') {
+                matchTypeLabel = `مباراة كأس - ${match.stage}`;
+            } else if (match.matchType === 'superCup') {
+                matchTypeLabel = 'مباراة السوبر';
+            }
+
+            return `<div class="match-card upcoming-club-card">
+            <div class="match-header"><span class="club-profile-date">${match.date}</span></div>
+            ${matchTypeLabel ? `<div class="match-type-label" style="background: var(--card); padding: 8px; text-align: center; font-size: 12px; color: var(--text); border-radius: 4px;">${matchTypeLabel}</div>` : ''}
+            <div class="stadium-image"><img src="${stadiumImg}" alt="${stadium || 'ملعب'}" onerror="this.src='${safeStadiumImage('default')}'"></div>
+            <div class="match-body">
+                <div class="team left">
+                    <img src="${safeTeamLogo(clubName)}" alt="${clubName}" onerror="this.src='${safeTeamLogo('default')}'">
+                    <span>${clubName}</span>
+                </div>
+                <div class="match-info">
+                    <span class="time">${match.time}</span>
+                    ${stadium ? `<span class="stadium-name-small">${stadium}</span>` : ''}
+                </div>
+                <div class="team right">
+                    <img src="${safeTeamLogo(opponent)}" alt="${opponent}" onerror="this.src='${safeTeamLogo('default')}'">
+                    <span>${opponent}</span>
+                </div>
+            </div>
+        </div>
+    `;
+        }
+
+        /* ------------------------------------------ */
+        /* ⭐️ 3. دوال القسم المتبقي (AI & News & Live) ⭐️ */
+        /* ------------------------------------------ */
+
+        function askAI() {
+            const questionInput = document.getElementById('aiQuestion');
+            const responseBox = document.getElementById('aiAnswer');
+            const question = questionInput.value.trim();
+
+            if (question === "") {
+                responseBox.innerHTML = '<p style="color:var(--red-alert); font-weight:700;">الرجاء كتابة سؤالك قبل الإرسال.</p>';
+                return;
+            }
+
+            responseBox.innerHTML = '<p style="color:var(--muted); font-style:italic;">جاري البحث عن الإجابة بواسطة الذكاء الاصطناعي...</p>';
+            questionInput.value = '';
+
+            setTimeout(() => {
+                const aiResponseText = `بناءً على سؤالك حول ${question}، يمكننا توقع أن 'النادي الفلاني' سيشهد تحسناً في أدائه الدفاعي في الموسم القادم، لكنه قد يواجه صعوبة في تسجيل الأهداف بعد انتقال 'اللاعب الفلاني'. الذكاء الاصطناعي يقترح خطة لعب 4-3-3 بدلاً من 4-4-2.`;
+
+                responseBox.innerHTML = `<p style="font-weight:700;">الإجابة من AI:</p><p>${aiResponseText}</p>`;
+
+            }, 2500);
+        }
+
+        // دالة لتوليد كروت الأخبار (تحتاج إلى دمجها في الـ HTML المناسب)
+        function generateNewsCards(newsData) {
+            let html = '';
+            newsData.forEach(news => {
+                html += `<div class="news-card">
+                <h4>${news.title}</h4>
+                <p>${news.summary}</p>
+                <p style="text-align:left; font-size:12px; margin-top:10px;">${news.date} - المصدر: ${news.source}</p>
+            </div>
+        `;
+            });
+            return html;
+        }
+
+        function loadAndDisplayNews() {
+            const newsContainer = document.getElementById('newsList');
+            if (!newsContainer) return;
+
+            try {
+                const savedNews = localStorage.getItem('newsData');
+                let newsToDisplay = savedNews ? JSON.parse(savedNews) : newsDataDefault;
+                
+                if (!Array.isArray(newsToDisplay) || newsToDisplay.length === 0) {
+                    newsToDisplay = newsDataDefault;
+                }
+                
+                newsContainer.innerHTML = newsToDisplay.map(news => `
+                    <div class="news-card">
+                        <h3>${news.title}</h3>
+                        <p>${news.summary}</p>
+                    </div>
+                `).join('');
+            } catch (e) {
+                console.error('خطأ في تحميل الأخبار:', e);
+                const newsContainer = document.getElementById('newsList');
+                if (newsContainer) {
+                    newsContainer.innerHTML = newsDataDefault.map(news => `
+                        <div class="news-card">
+                            <h3>${news.title}</h3>
+                            <p>${news.summary}</p>
+                        </div>
+                    `).join('');
+                }
+            }
+        }
+
+        /* ====== Highlights: فتح فيديو في مودال بسيط (حل مشكلة YouTube) ====== */
+        function openVideoInModal(src) {
+            const isYouTube = src.includes('youtube') || src.includes('embed');
+            if (isYouTube) {
+                // لفتح فيديو YouTube، نستخدم نافذة جديدة لضمان التشغيل
+                window.open(src, '_blank');
+                return;
+            }
+            const w = window.open('', '_blank');
+            w.document.write(`<html><head><title>تشغيل الفيديو</title></head><body style="margin:0;background:#000"><video src="${src}" controls autoplay style="width:100%;height:100vh;object-fit:contain;background:#000"></video></body></html>`);
+        }
+
+        /* ====== Live: تبديل القنوات (حل مشكلة التنقل بين القنوات) ====== */
+        function selectChannel(el) {
+            const list = document.getElementById('channelsList');
+            if (list) list.querySelectorAll('.channel-item').forEach(i => i.classList.remove('active'));
+            el.classList.add('active');
+
+            const src = el.getAttribute('data-src');
+            const livePlayerBox = document.querySelector('.live-player');
+            if (!livePlayerBox) return;
+
+            // إزالة المشغل القديم
+            const existing = document.getElementById('mainLivePlayer');
+            if (existing) existing.remove();
+
+            if (src.endsWith('.mp4') || src.endsWith('.webm') || src.startsWith('blob:')) {
+                // إنشاء عنصر video محلي
+                const newPlayer = createLocalVideo(src);
+                livePlayerBox.prepend(newPlayer);
+            } else {
+                // إنشاء iframe للبث الخارجي
+                const iframe = document.createElement('iframe');
+                iframe.id = 'mainLivePlayer';
+                iframe.src = src;
+                iframe.allowFullscreen = true;
+                iframe.style.width = '100%';
+                iframe.style.height = '520px';
+                iframe.style.borderRadius = '8px';
+                iframe.frameBorder = '0';
+                livePlayerBox.prepend(iframe);
+            }
+        }
+
+        function createLocalVideo(src) {
+            const video = document.createElement('video');
+            video.id = 'mainLivePlayer';
+            video.src = src;
+            video.controls = true;
+            video.autoplay = true;
+            video.style.width = '100%';
+            video.style.height = '520px';
+            video.style.borderRadius = '8px';
+            return video;
+        }
+
+        /* ====== AI Chat: واجهة الدردشة (حل مشكلة زر الإرسال) ====== */
+        function appendMessage(text, who = 'ai') {
+            const body = document.getElementById('chatBody');
+            const div = document.createElement('div');
+            div.className = 'msg ' + (who === 'user' ? 'user' : 'ai');
+            div.textContent = text;
+            body.appendChild(div);
+            body.scrollTop = body.scrollHeight + 200;
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const txt = input.value.trim();
+            if (!txt) return;
+            appendMessage(txt, 'user');
+            input.value = '';
+
+            // محاكاة استجابة AI سريعة
+            appendMessage('... جاري تحليل سؤالك', 'ai');
+            setTimeout(() => {
+                // إزالة آخر رسالة ai المؤقتة
+                const body = document.getElementById('chatBody');
+                const msgs = body.querySelectorAll('.msg.ai');
+                if (msgs.length) msgs[msgs.length - 1].remove();
+
+                // استجابة محسوبة بسيطة
+                const reply = `بناءً على سؤالك: "${txt}" — يمكن القول أن التشكيلة المتوقعة ستكون متوازنة، ويفضل تعديل خطة اللعب حسب حالة الإصابات واختيارات المدرب.`;
+                appendMessage(reply, 'ai');
+            }, 900 + Math.random() * 1300);
+        }
+
+        // دالة لمعالجة الضغط على زر الإرسال في الدردشة
+        document.addEventListener('DOMContentLoaded', () => {
+            const chatSendButton = document.querySelector('.btn-send'); // تم تحديث المحدد ليطابق الـ HTML
+            const chatInput = document.getElementById('chatInput');
+
+            // (زر الإرسال مربوط بالفعل بالدالة sendMessage في HTML، لكن هذا لضمان معالجة الإدخال بالضغط على Enter)
+
+            if (chatInput) {
+                chatInput.addEventListener('keypress', function (e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault(); // منع إضافة سطر جديد
+                        sendMessage();
+                    }
+                });
+            }
+        });
+
+
+        function clearChat() {
+            const body = document.getElementById('chatBody');
+            body.innerHTML = '<div class="msg ai">أهلاً! اسألني عن أي شيء يخص الدوري — نتائج، مواعيد، أو تحليل سريع.</div>';
+        }
+
+        function copyChat() {
+            const body = document.getElementById('chatBody');
+            const texts = Array.from(body.querySelectorAll('.msg')).map(m => m.textContent.trim()).join('\n\n');
+            navigator.clipboard?.writeText(texts).then(() => alert('تم نسخ المحادثة إلى الحافظة'), () => alert('فشل النسخ'));
+        }
+
+        /* ====== تحسين: عند فتح صفحة البث أو الهايلات نجعلها تظهر فعلاً ====== */
+        (function attachAutoRender() {
+            const origShow = window.showSection;
+            if (!origShow) return;
+            window.showSection = function (section) {
+                origShow(section);
+                if (section === 'live') {
+                    // عند الدخول لقسم البث، نحدد أول قناة بشكل افتراضي
+                    const list = document.getElementById('channelsList');
+                    if (list) {
+                        const active = list.querySelector('.channel-item.active') || list.querySelector('.channel-item');
+                        if (active) selectChannel(active);
+                    }
+                } else if (section === 'ai-assistant') {
+                    // نضع التركيز على حقل الإدخال في الدردشة
+                    const inp = document.getElementById('chatInput'); if (inp) inp.focus();
+                }
+            };
+        })();
+
+        /* ⭐️⭐️⭐️ دوال البطولات الإضافية (Tournaments) ⭐️⭐️⭐️ */
+
+        function buildTournamentCard(match, tournamentName, sportKey = 'football', tournamentType = 'libyaCup') {
+            const [t1, t2] = match.teams.split('vs').map(x => x.trim());
+            const stadiumImg = safeStadiumImage(match.stadium || 'default');
+
+            let resultData = null;
+            let isPlayed = false;
+            let winner = null;
+            
+            if (tournamentType === 'libyaCup') {
+                const results = libyaCupResults[sportKey] || [];
+                resultData = results.find(r => (r.team1 === t1 && r.team2 === t2) || (r.team1 === t2 && r.team2 === t1));
+            } else if (tournamentType === 'libyaSuperCup') {
+                const results = libyaSuperCupResults[sportKey] || [];
+                resultData = results.find(r => (r.team1 === t1 && r.team2 === t2) || (r.team1 === t2 && r.team2 === t1));
+            }
+            
+            if (resultData) {
+                isPlayed = true;
+                const scores = resultData.score.split(' - ');
+                if (resultData.team1 === t1) {
+                    winner = parseInt(scores[0]) > parseInt(scores[1]) ? t1 : parseInt(scores[0]) < parseInt(scores[1]) ? t2 : null;
+                } else {
+                    winner = parseInt(scores[0]) > parseInt(scores[1]) ? t2 : parseInt(scores[0]) < parseInt(scores[1]) ? t1 : null;
+                }
+            }
+
+            let winnerClass = '';
+            let loserClass = '';
+            if (isPlayed && winner) {
+                winnerClass = (winner === t1) ? 'team-winner' : 'team-loser';
+                loserClass = (winner === t2) ? 'team-winner' : 'team-loser';
+            }
+
+            const team1HTML = `<div class="team left ${winnerClass}">
+        <img src="${safeTeamLogo(t1)}" alt="${t1}" onerror="this.src='${safeTeamLogo('default')}'">
+        <span>${t1}</span>
+    </div>`;
+
+            const team2HTML = `<div class="team right ${loserClass}">
+        <img src="${safeTeamLogo(t2)}" alt="${t2}" onerror="this.src='${safeTeamLogo('default')}'">
+        <span>${t2}</span>
+    </div>`;
+
+            let matchInfoHTML = '';
+            let matchFooterText = '';
+
+            if (isPlayed) {
+                matchInfoHTML = `<span class="score-result" style="color:#e74c3c;">النتيجة: ${resultData.score}</span>`;
+                matchFooterText = winner ? ` تأهل: ${winner} ✅` : `تعادل`;
+            } else {
+                matchInfoHTML = `<span class="time" style="color:var(--accent);">${match.time || '20:00'}</span>`;
+                matchFooterText = 'قادمة';
+            }
+
+            matchInfoHTML += `<br><span class="stadium">${match.date}</span><br><span class="stadium-name-small">${match.stadium || 'غير محدد'}</span>`;
+
+            return `<div class="match-card tournament-card">
+        <div class="match-header" style="background: linear-gradient(90deg, #1c3653, #2c4a73);">
+            <span style="color:#fff;">${tournamentName} - ${match.stage}</span>
+        </div>
+        <div class="stadium-image"><img src="${stadiumImg}" alt="${match.stadium}" onerror="this.src='${safeStadiumImage('default')}'"></div>
+        <div class="match-body">
+            ${team1HTML}
+            <div class="match-info">
+                ${matchInfoHTML}
+            </div>
+            ${team2HTML}
+        </div>
+        <div class="match-footer" style="padding: 10px; text-align: center; background:rgba(0,0,0,0.06); font-weight: 700; color:var(--text);">
+            ${matchFooterText}
+        </div>
+    </div>`;
+        }
+
+        // البحث عن هذه الدالة واستبدالها بالكامل:
+        // ⭐️ دالة العرض الرئيسية للبطولات الإضافية (تم التعديل) ⭐️
+        // ⭐️ دالة العرض الرئيسية للبطولات الإضافية (تم التعديل لضمان الفصل) ⭐️
+        /**
+        * دالة عرض بيانات البطولة
+        * تقوم بعرض مباريات البطولة حسب نوعها (كأس ليبيا أو السوبر الليبي)
+        * المعاملات: key - مفتاح البطولة (libyaCup أو libyaSuperCup)
+        * القيمة المرجعة: void (تحديث الـ DOM مباشرة)
+        */
+        function renderTournamentData(key) {
+            /*
+                MySQL QUERY - استرجاع مباريات البطولة:
+                SELECT tm.*, t.name as tournament_name, c1.name as home_team, c2.name as away_team, s.name as stadium_name
+                FROM tournament_matches tm
+                JOIN tournaments t ON tm.tournament_id = t.id
+                JOIN clubs c1 ON tm.home_team_id = c1.id
+                JOIN clubs c2 ON tm.away_team_id = c2.id
+                LEFT JOIN stadiums s ON tm.stadium_id = s.id
+                WHERE t.name = ?
+                ORDER BY tm.stage, tm.match_date;
+                
+                الوصف: الحصول على جميع مباريات البطولة مع تفاصيل الأندية والملاعب
+                - يرتب المباريات حسب المرحلة والتاريخ
+            */
+            
+            const container = document.getElementById('tournament-content-container');
+            const tournamentName = key === 'libyaCup' ? 'تصفيات كأس ليبيا' : 'السوبر الليبي';
+
+            container.innerHTML = '';
+
+            if (key === 'libyaCup') {
+                renderCupMatches(container);
+            } else if (key === 'libyaSuperCup') {
+                renderSuperCupMatches(container, tournamentName);
+            }
+        }
+
+
+        /**
+         * دالة renderSuperCupMatches: عرض مباراة السوبر الليبي
+         * - تعرض مباراة واحدة فقط (نهائي السوبر)
+         * - تعرض شعارات الأندية بحجم كبير
+         * - تعرض التفاصيل الكاملة (الموقع، التاريخ، الوقت)
+         * 
+         * @param {object} container - عنصر HTML يحتوي على المحتوى
+         * @param {string} tournamentName - اسم البطولة
+         * 
+         * MySQL QUERY:
+         * SELECT tm.*, t.name as tournament_name, c1.name as home_team, c1.logo_url as home_logo,
+         *        c2.name as away_team, c2.logo_url as away_logo, s.name as stadium_name
+         * FROM tournament_matches tm
+         * JOIN tournaments t ON tm.tournament_id = t.id
+         * JOIN clubs c1 ON tm.home_team_id = c1.id
+         * JOIN clubs c2 ON tm.away_team_id = c2.id
+         * LEFT JOIN stadiums s ON tm.stadium_id = s.id
+         * WHERE t.name = 'السوبر الليبي' AND tm.status = 'pending'
+         * LIMIT 1;
+         * 
+         * الوصف: الحصول على مباراة السوبر الليبي الوحيدة مع شعارات الأندية
+         */
+        function renderSuperCupMatches(container, tournamentName) {
+            const superCupData = additionalTournaments[currentTournamentSport]?.libyaSuperCup || [];
+            const superMatch = superCupData.length > 0 ? superCupData[0] : null;
+
+            const team1 = superMatch?.teams?.split('vs')[0]?.trim() || 'الأهلي طرابلس';
+            const team2 = superMatch?.teams?.split('vs')[1]?.trim() || 'المدينة';
+            const logo1 = safeTeamLogo(team1);
+            const logo2 = safeTeamLogo(team2);
+
+            const date = superMatch?.date || '2025-06-15';
+            const time = superMatch?.time || '20:00';
+            let stadium = superMatch?.stadium || getDefaultStadium(currentTournamentSport);
+            
+            let stadiumDisplay = '';
+            if (currentTournamentSport === 'football' && stadium) {
+                stadiumDisplay = `<div>${stadium}</div>`;
+            } else if (stadium && currentTournamentSport !== 'football') {
+                stadiumDisplay = `<div>قاعة</div>`;
+            }
+
+            container.innerHTML = `
+        <div class="super-cup-container">
+            <h2 class="super-cup-title">${tournamentName}</h2>
+            <div class="super-cup-card">
+                <div class="super-cup-teams">
+                    <div class="super-cup-team">
+                        <img src="${logo1}" alt="${team1}" class="super-cup-team-logo" onerror="this.src='${safeTeamLogo('default')}'">
+                        <div class="super-cup-team-name">${team1}</div>
+                    </div>
+                    <div class="super-cup-vs">vs</div>
+                    <div class="super-cup-team">
+                        <img src="${logo2}" alt="${team2}" class="super-cup-team-logo" onerror="this.src='${safeTeamLogo('default')}'">
+                        <div class="super-cup-team-name">${team2}</div>
+                    </div>
+                </div>
+                <div class="super-cup-details">
+                    <div>${date}</div>
+                    <div>${time}</div>
+                    ${stadiumDisplay}
+                </div>
+                <div class="super-cup-footer">
+                    مباراة السوبر الليبي النهائية
+                </div>
+            </div>
+        </div>
+    `;
+        }
+
+        // ⭐️ دالة بناء بطاقات السوبر الليبي (لأنها مختلفة ومباراة واحدة) ⭐️
+        function buildSuperCupCard(match, tournamentName, sportKey) {
+            const [t1, t2] = match.teams.split('vs').map(x => x.trim());
+            const isPlayed = match.result !== 'مؤجلة';
+            const stadiumImg = safeStadiumImage(match.stadium || 'default');
+
+            // لضمان لون مختلف ومميز للسوبر
+            const superColor = '#2563eb';
+
+            let resultInfo = isPlayed
+                ? `<span class="score-result" style="color:${superColor};">النتيجة: ${match.time || 'لم تسجل'}</span>`
+                : `<span class="time" style="color:${superColor};">${match.time || 'لم يتحدد'}</span>`;
+            
+            let stadiumDisplay = '';
+            if (sportKey === 'football' && match.stadium) {
+                stadiumDisplay = `<span class="stadium-name-small">${match.stadium || 'غير محدد'}</span>`;
+            } else if (match.stadium && sportKey !== 'football') {
+                stadiumDisplay = `<span class="stadium-name-small">قاعة</span>`;
+            }
+
+            return `<div class="match-card tournament-card" style="border: 2px solid ${superColor}; max-width: 600px; margin: 20px auto;">
+        <div class="match-header" style="background: linear-gradient(90deg, #e67e22, #f39c12);">
+            <span style="color:#fff; font-size: 1.2em;">${tournamentName} - ${match.stage}</span>
+        </div>
+        <div class="stadium-image"><img src="${stadiumImg}" alt="${match.stadium}" onerror="this.src='${safeStadiumImage('default')}'" style="height: 150px;"></div>
+        <div class="match-body">
+            <div class="team left">
+                <img src="${safeTeamLogo(t1)}" alt="${t1}" onerror="this.src='${safeTeamLogo('default')}'">
+                <span style="font-weight: 700;">${t1}</span>
+            </div>
+            <div class="match-info">
+                ${resultInfo}<br>
+                <span class="stadium" style="color:var(--muted);">${match.date}</span><br>
+                ${stadiumDisplay}
+            </div>
+            <div class="team right">
+                <img src="${safeTeamLogo(t2)}" alt="${t2}" onerror="this.src='${safeTeamLogo('default')}'">
+                <span style="font-weight: 700;">${t2}</span>
+            </div>
+        </div>
+        <div class="match-footer" style="padding: 10px; text-align: center; background:rgba(243, 156, 18, 0.1); font-weight: 700; color:#c0392b;">
+            الحالة: ${match.result}
+        </div>
+    </div>`;
+        }
+
+        // ⭐️ دالة عرض الهرم الإقصائي للكأس ⭐️
+        function renderKnockoutTree(data, container) {
+            const stages = {};
+            data.forEach(match => {
+                if (!stages[match.stage]) stages[match.stage] = [];
+                stages[match.stage].push(match);
+            });
+
+            // ترتيب المراحل من الأوسع للأضيق (مثلاً دور الـ 16، الربع، النصف، النهائي)
+            const sortedStages = Object.keys(stages).sort((a, b) => {
+                const order = ["دور الـ 16", "ربع النهائي", "نصف النهائي", "المباراة النهائية"];
+                return order.indexOf(a) - order.indexOf(b);
+            });
+
+            let treeHTML = '<div class="knockout-tree-wrapper">';
+
+            // بناء الهيكل الهرمي
+            sortedStages.forEach((stage, index) => {
+                const isPlayedStage = stages[stage].some(m => m.result.includes('فاز'));
+
+                treeHTML += `<div class="knockout-stage stage-${index} ${isPlayedStage ? 'played-stage' : ''}">
+            <h4>${stage}</h4>
+            <div class="stage-matches">`;
+
+                stages[stage].forEach(match => {
+                    const [t1, t2] = match.teams.split('vs').map(x => x.trim());
+                    const isPlayed = match.result.includes('فاز');
+                    const winner = isPlayed ? match.result.split(' فاز')[0].trim() : null;
+                    const winnerClass = winner === t1 ? 'team-winner' : (winner === t2 ? 'team-winner' : '');
+
+                    // ⭐️ بناء بطاقة مباراة هرمية مبسطة ⭐️
+                    treeHTML += `<div class="ko-match ${isPlayed ? 'ko-match-played' : 'ko-match-upcoming'}">
+                <div class="ko-team ${winner === t1 ? 'ko-winner' : ''}">${t1}</div>
+                <div class="ko-score">${isPlayed ? match.result.split(' فاز')[1].trim() : (match.result === 'لم تُلعب بعد' ? 'vs' : match.result)}</div>
+                <div class="ko-team ${winner === t2 ? 'ko-winner' : ''}">${t2}</div>
+                ${isPlayed ? `<div class="ko-line"></div>` : ''}
+            </div>`;
+                });
+
+                treeHTML += `</div></div>`;
+            });
+
+            treeHTML += '</div>';
+            container.innerHTML += treeHTML;
+        }
+
+        function setTournamentWinner(stage, matchId, winner, tournament = 'libyaCup') {
+            const cup = additionalTournaments[tournament];
+            if (!cup) return;
+
+            const stageData = cup[stage];
+            if (!stageData) return;
+
+            const match = stageData.find(m => m.id === matchId);
+            if (!match) return;
+
+            match.winner = winner;
+            match.played = true;
+
+            if (tournament === 'libyaCup') {
+                updateNextStage(stage, matchId, winner);
+            }
+
+            const dataKey = tournament === 'libyaCup' ? `libyaCupData_${currentTournamentSport}` : `libyaSuperCupData_${currentTournamentSport}`;
+            localStorage.setItem(dataKey, JSON.stringify(cup));
+
+            switchTournamentTab(tournament);
+        }
+
+        function updateNextStage(currentStage, matchId, winner) {
+            const cup = additionalTournaments.libyaCup;
+            let nextStage = null;
+            let nextRound = null;
+
+            if (currentStage === 'round16') {
+                nextStage = 'quarterFinals';
+                const nextMatchId = Math.ceil(matchId / 2);
+                nextRound = cup.quarterFinals[nextMatchId - 1];
+            } else if (currentStage === 'quarterFinals') {
+                nextStage = 'semiFinals';
+                const nextMatchId = Math.ceil(matchId / 2);
+                nextRound = cup.semiFinals[nextMatchId - 1];
+            } else if (currentStage === 'semiFinals') {
+                nextStage = 'finals';
+                nextRound = cup.finals[0];
+            }
+
+            if (nextRound) {
+                if (matchId % 2 === 1) {
+                    nextRound.team1 = winner;
+                } else {
+                    nextRound.team2 = winner;
+                }
+
+                if (nextRound.team1 && nextRound.team2) {
+                    nextRound.played = false;
+                }
+            }
+        }
+
+        /**
+         * دالة renderCupMatches: عرض مباريات كأس ليبيا في شكل هرمي
+         * - تعرض المباريات في مراحل (دور 16، ربع، نصف، نهائي)
+         * - تعرض شعارات الأندية بجانب الأسماء
+         * - توضح الفائزين الذين تقدموا للمرحلة التالية
+         * 
+         * @param {object} container - عنصر HTML يحتوي على المحتوى
+         */
+        /**
+        * دالة عرض مباريات كأس ليبيا
+        * تقوم بعرض مراحل كأس ليبيا (من 16 إلى النهائي)
+        * تعرض مباريات كل مرحلة بشكل شجري (Bracket)
+        * 
+        * MySQL QUERY:
+        * SELECT tm.*, t.name as tournament_name, c1.name as home_team, c1.logo_url as home_logo,
+        *        c2.name as away_team, c2.logo_url as away_logo, s.name as stadium_name
+        * FROM tournament_matches tm
+        * JOIN tournaments t ON tm.tournament_id = t.id
+        * LEFT JOIN clubs c1 ON tm.home_team_id = c1.id
+        * LEFT JOIN clubs c2 ON tm.away_team_id = c2.id
+        * LEFT JOIN stadiums s ON tm.stadium_id = s.id
+        * WHERE t.name = 'كأس ليبيا' AND t.sport = ?
+        * ORDER BY FIELD(tm.stage, 'Round 16', 'Quarter Finals', 'Semi Finals', 'Final'), tm.match_date;
+        * 
+        * الوصف: الحصول على جميع مباريات كأس ليبيا بجميع المراحل
+        * - يرتب المباريات حسب مراحل البطولة من الـ 16 إلى النهائي
+        */
+        function renderCupMatches(container) {
+            const cup = additionalTournaments[currentTournamentSport]?.libyaCup;
+
+            if (!cup || cup.length === 0) {
+                container.innerHTML = '<p style="text-align:center; color:var(--muted);">لا توجد مباريات كأس لهذه الرياضة حالياً.</p>';
+                return;
+            }
+
+            // دالة داخلية لبناء بطاقة مباراة واحدة
+            const matchCard = (stage, match, isFinal = false) => {
+                const team1 = match.team1 || 'لم يتحدد';
+                const team2 = match.team2 || 'لم يتحدد';
+
+                const borderColor = isFinal ? '#e74c3c' : '#3498db';
+                const bgColor = isFinal ? 'rgba(231, 76, 60, 0.1)' : 'white';
+
+                let card = `<div class="bracket-match" style="background:${bgColor}; border:2px solid ${borderColor}; border-radius:8px; padding:8px; text-align:center; min-width:160px;">`;
+
+                if (team1 === 'لم يتحدد' || team2 === 'لم يتحدد') {
+                    card += `<span style="color:#999; font-size:11px;">انتظار...</span>`;
+                } else {
+                    const logo1 = safeTeamLogo(team1);
+                    const logo2 = safeTeamLogo(team2);
+                    card += `<div style="display:flex; flex-direction:column; gap:4px;">
+                <div style="display:flex; align-items:center; gap:4px; justify-content:center;">
+                    <img src="${logo1}" alt="${team1}" style="width:24px; height:24px; border-radius:3px;" onerror="this.src='${safeTeamLogo('default')}'">
+                    <span style="font-size:10px; display:block; font-weight:bold;">${team1.substring(0, 10)}</span>
+                </div>
+                <span style="font-size:9px; display:block; color:#666; margin:2px 0;">ضد</span>
+                <div style="display:flex; align-items:center; gap:4px; justify-content:center;">
+                    <img src="${logo2}" alt="${team2}" style="width:24px; height:24px; border-radius:3px;" onerror="this.src='${safeTeamLogo('default')}'">
+                    <span style="font-size:10px; display:block; font-weight:bold;">${team2.substring(0, 10)}</span>
+                </div>`;
+
+                    if (match.played && match.winner) {
+                        card += `<br><span style="color:#27ae60; font-weight:bold; font-size:9px; margin-top:4px; display:block;">✅ ${match.winner}</span>`;
+                    }
+                    card += `</div>`;
+                }
+
+                card += `</div>`;
+
+                return card;
+            };
+
+            let html = `<div style="padding:20px; font-family:Arial; max-width:1200px; margin:0 auto;">
+        <h3 style="text-align:center; color:var(--accent); margin-bottom:40px; font-size:28px; font-weight:800;">تصفيات كأس ليبيا</h3>
+
+        <!-- دور الـ 16 (الأسفل) -->
+        <div style="width:100%; text-align:center; margin-bottom:50px;">
+            <div style="font-weight:bold; color:var(--accent); margin-bottom:20px; font-size:16px; padding-bottom:10px; border-bottom:2px solid var(--border-light);">🔷 دور الـ 16 (8 مباريات)</div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:15px; max-width:1100px; margin:0 auto;">`;
+
+            cup.round16.forEach(match => {
+                html += matchCard('round16', match);
+            });
+
+            html += `</div></div>
+
+        <!-- ربع النهائي -->
+        <div style="width:100%; text-align:center; margin-bottom:50px;">
+            <div style="font-weight:bold; color:var(--accent); margin-bottom:20px; font-size:16px; padding-bottom:10px; border-bottom:2px solid var(--border-light);">🔶 ربع النهائي (4 مباريات)</div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:20px; max-width:800px; margin:0 auto;">`;
+
+            cup.quarterFinals.forEach(match => {
+                html += matchCard('quarterFinals', match);
+            });
+
+            html += `</div></div>
+
+        <!-- نصف النهائي -->
+        <div style="width:100%; text-align:center; margin-bottom:50px;">
+            <div style="font-weight:bold; color:var(--accent); margin-bottom:20px; font-size:16px; padding-bottom:10px; border-bottom:2px solid var(--border-light);">🔴 نصف النهائي (2 مباريات)</div>
+            <div style="display:flex; justify-content:center; gap:40px; flex-wrap:wrap;">`;
+
+            cup.semiFinals.forEach(match => {
+                html += matchCard('semiFinals', match);
+            });
+
+            html += `</div></div>
+
+        <!-- النهائي (الوسط) -->
+        <div style="width:100%; text-align:center; margin-bottom:50px;">
+            <div style="font-weight:bold; color:#2563eb; margin-bottom:20px; font-size:20px; padding-bottom:15px; border-bottom:3px solid #2563eb;">👑 النهائي 👑</div>
+            <div style="display:flex; justify-content:center;">`;
+
+            cup.finals.forEach(match => {
+                html += matchCard('finals', match, true);
+            });
+
+            html += `</div></div>
+
+    </div>
+
+    <div style="text-align:center; margin-top:30px; padding:15px; background:rgba(52, 152, 219, 0.1); border-radius:8px; margin:20px;">
+        <p style="color:var(--accent); font-size:12px;">ℹ️ يتم تحديد الفائز والتقدم للدور التالي من قبل الإدارة</p>
+    </div>`;
+
+            container.innerHTML = html;
+        }
+
+        /**
+         * دالة selectSportTournaments: اختيار رياضة البطولات
+         * - تحدد الرياضة المختارة (كرة قدم، سلة، طائرة، يد)
+         * - تعيد تحميل محتوى البطولات للرياضة المختارة
+         * 
+         * @param {Event} event - حدث النقر على الزر
+         * @param {string} sport - الرياضة المختارة
+         */
+        function selectSport(event, sport) {
+            switchMainSportTab(event, sport, 'matches');
+        }
+
+        function selectSportResults(event, sport) {
+            switchMainSportTab(event, sport, 'clubs');
+        }
+
+        function selectSportRanking(event, sport) {
+            switchMainSportTab(event, sport, 'ranking');
+        }
+
+        function selectSportTournaments(event, sport) {
+            event.preventDefault();
+            currentTournamentSport = sport;
+
+            document.querySelectorAll('#tournaments .tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            const activeTab = document.querySelector(`#tournaments .tab[data-sport="${sport}"]`);
+            if (activeTab) activeTab.classList.add('active');
+
+            const defaultTournament = document.querySelector('.tournament-tab-btn.active');
+            const tournamentKey = defaultTournament ? defaultTournament.dataset.tournament : 'libyaCup';
+            switchTournamentTab(tournamentKey);
+        }
+
+        function selectSportTransfers(event, sport) {
+            switchMainSportTab(event, sport, 'transfers');
+        }
+
+        /**
+         * دالة switchTournamentTab: تبديل عرض البطولات
+         * - تحدد التبويبة النشطة
+         * - تعرض محتوى البطولة المختارة (مباريات أو نتائج)
+         * 
+         * @param {string} key - مفتاح البطولة (libyaCup-matches, libyaCup-results, إلخ)
+         */
+        function switchTournamentTab(key) {
+            document.querySelectorAll('#tournaments .tournament-tab-btn').forEach(button => {
+                button.classList.remove('active');
+            });
+
+            const button = document.querySelector(`#tournaments .tournament-tab-btn[data-tournament="${key}"]`);
+            if (button) button.classList.add('active');
+
+            const container = document.getElementById('tournament-content-container');
+
+            if (key === 'libyaCup-matches') {
+                renderTournamentDataMatches('libyaCup');
+            } else if (key === 'libyaCup-results') {
+                renderTournamentDataResults('libyaCup');
+            } else if (key === 'libyaSuperCup-matches') {
+                renderSuperCupMatches(container, 'السوبر الليبي');
+            } else if (key === 'libyaSuperCup-results') {
+                renderSuperCupResults(container);
+            }
+        }
+
+        function renderTournamentDataMatches(key) {
+            const container = document.getElementById('tournament-content-container');
+            let cup = null;
+
+            if (additionalTournaments[currentTournamentSport]) {
+                const cupMatches = additionalTournaments[currentTournamentSport].libyaCup || [];
+                const results = libyaCupResults[currentTournamentSport] || [];
+                
+                cup = {
+                    round16: [],
+                    quarterFinals: [],
+                    semiFinals: [],
+                    finals: []
+                };
+
+                cupMatches.forEach(match => {
+                    const [team1, team2] = match.teams ? match.teams.split('vs').map(t => t.trim()) : [null, null];
+                    const matchObj = {
+                        team1, team2, date: match.date, time: match.time || "20:00",
+                        stadium: match.stadium || getDefaultStadium(currentTournamentSport), status: match.status || 'pending'
+                    };
+                    
+                    const result = results.find(r => (r.team1 === team1 && r.team2 === team2) || (r.team1 === team2 && r.team2 === team1));
+                    if (result) {
+                        const scores = result.score.split(' - ');
+                        if (result.team1 === team1) {
+                            matchObj.score1 = parseInt(scores[0]);
+                            matchObj.score2 = parseInt(scores[1]);
+                        } else {
+                            matchObj.score2 = parseInt(scores[0]);
+                            matchObj.score1 = parseInt(scores[1]);
+                        }
+                    }
+                    
+                    if (match.stage.includes('16')) {
+                        cup.round16.push(matchObj);
+                    } else if (match.stage.includes('ربع')) {
+                        cup.quarterFinals.push(matchObj);
+                    } else if (match.stage.includes('نصف')) {
+                        cup.semiFinals.push(matchObj);
+                    } else if (match.stage.includes('نهائي') && !match.stage.includes('نصف')) {
+                        cup.finals.push(matchObj);
+                    }
+                });
+            } else {
+                cup = createDefaultCupData();
+            }
+
+            const stages = [
+                { key: 'round16', title: 'دور الـ 16', count: 8 },
+                { key: 'quarterFinals', title: 'ربع النهائي', count: 4 },
+                { key: 'semiFinals', title: 'نصف النهائي', count: 2 },
+                { key: 'finals', title: 'النهائي', count: 1 }
+            ];
+
+            const buildMatchCard = (match) => {
+                const team1 = match.team1 || 'لم يتحدد';
+                const team2 = match.team2 || 'لم يتحدد';
+
+                let card = `<div class="tournament-match-card">`;
+
+                card += `<div class="match-teams-container">
+                <div class="match-team">
+                    ${team1 !== 'لم يتحدد' ? `<img src="${safeTeamLogo(team1)}" alt="${team1}" class="match-team-logo" onerror="this.src='${safeTeamLogo('default')}'">` : ''}
+                    <div class="match-team-name">${team1}</div>
+                </div>
+                <div class="match-vs-label">vs</div>
+                <div class="match-team">
+                    ${team2 !== 'لم يتحدد' ? `<img src="${safeTeamLogo(team2)}" alt="${team2}" class="match-team-logo" onerror="this.src='${safeTeamLogo('default')}'">` : ''}
+                    <div class="match-team-name">${team2}</div>
+                </div>
+            </div>`;
+
+                if (team1 !== 'لم يتحدد' && team2 !== 'لم يتحدد') {
+                    let stadiumDisplay = '';
+                    if (currentTournamentSport === 'football' && match.stadium) {
+                        stadiumDisplay = `<div class="tournament-detail-row">
+                        <span class="tournament-detail-label">الملعب:</span>
+                        <span>${match.stadium || 'ملعب غير محدد'}</span>
+                    </div>`;
+                    } else if (match.stadium && currentTournamentSport !== 'football') {
+                        stadiumDisplay = `<div class="tournament-detail-row">
+                        <span class="tournament-detail-label">المكان:</span>
+                        <span>قاعة</span>
+                    </div>`;
+                    }
+                    
+                    card += `<div class="tournament-match-details">
+                    <div class="tournament-detail-row">
+                        <span class="tournament-detail-label">التاريخ:</span>
+                        <span>${match.date}</span>
+                    </div>
+                    <div class="tournament-detail-row">
+                        <span class="tournament-detail-label">الوقت:</span>
+                        <span>${match.time}</span>
+                    </div>
+                    ${stadiumDisplay}
+                </div>`;
+
+                    if (match.status === 'postponed') {
+                        card += `<div class="tournament-match-status">تأجلت</div>`;
+                    } else if (match.status === 'stopped') {
+                        card += `<div class="tournament-match-status">توقفت</div>`;
+                    } else if (match.status === 'completed') {
+                        card += `<div class="tournament-match-status">مكتملة</div>`;
+                    }
+                }
+
+                card += `</div>`;
+                return card;
+            };
+
+            let html = ``;
+
+            stages.forEach(stage => {
+                const matches = cup[stage.key] || [];
+                if (matches.length === 0) return;
+
+                html += `<div class="tournament-round">
+                <div class="round-title">
+                    <h3>${stage.title}</h3>
+                </div>
+                <div class="matches-grid">`;
+
+                matches.forEach(match => {
+                    html += buildMatchCard(match);
+                });
+
+                html += `</div></div>`;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function renderTournamentDataResults(key) {
+            const container = document.getElementById('tournament-content-container');
+            let cup = null;
+
+            if (additionalTournaments[currentTournamentSport]) {
+                const cupMatches = additionalTournaments[currentTournamentSport].libyaCup || [];
+                const results = libyaCupResults[currentTournamentSport] || [];
+                
+                cup = {
+                    round16: [],
+                    quarterFinals: [],
+                    semiFinals: [],
+                    finals: []
+                };
+
+                cupMatches.forEach(match => {
+                    const [team1, team2] = match.teams ? match.teams.split('vs').map(t => t.trim()) : [null, null];
+                    const matchObj = {
+                        team1, team2, date: match.date, time: match.time || "20:00",
+                        stadium: match.stadium || getDefaultStadium(currentTournamentSport), status: match.status || 'pending'
+                    };
+                    
+                    const result = results.find(r => (r.team1 === team1 && r.team2 === team2) || (r.team1 === team2 && r.team2 === team1));
+                    if (result) {
+                        const scores = result.score.split(' - ');
+                        if (result.team1 === team1) {
+                            matchObj.score1 = parseInt(scores[0]);
+                            matchObj.score2 = parseInt(scores[1]);
+                        } else {
+                            matchObj.score2 = parseInt(scores[0]);
+                            matchObj.score1 = parseInt(scores[1]);
+                        }
+                    }
+                    
+                    if (match.stage.includes('16')) {
+                        cup.round16.push(matchObj);
+                    } else if (match.stage.includes('ربع')) {
+                        cup.quarterFinals.push(matchObj);
+                    } else if (match.stage.includes('نصف')) {
+                        cup.semiFinals.push(matchObj);
+                    } else if (match.stage.includes('نهائي') && !match.stage.includes('نصف')) {
+                        cup.finals.push(matchObj);
+                    }
+                });
+            } else {
+                cup = createDefaultCupData();
+            }
+
+            const stages = [
+                { key: 'round16', title: 'دور الـ 16' },
+                { key: 'quarterFinals', title: 'ربع النهائي' },
+                { key: 'semiFinals', title: 'نصف النهائي' },
+                { key: 'finals', title: 'النهائي' }
+            ];
+
+            const buildResultCard = (match) => {
+                const team1 = match.team1 || 'لم يتحدد';
+                const team2 = match.team2 || 'لم يتحدد';
+                const hasScore = match.score1 !== undefined && match.score2 !== undefined;
+
+                if (team1 === 'لم يتحدد' || team2 === 'لم يتحدد') {
+                    return '';
+                }
+
+                let card = `<div class="tournament-match-card ${hasScore ? 'played' : ''}">`;
+
+                card += `<div class="match-teams-container">
+                <div class="match-team">
+                    <img src="${safeTeamLogo(team1)}" alt="${team1}" class="match-team-logo" onerror="this.src='${safeTeamLogo('default')}'">
+                    <div class="match-team-name">${team1}</div>
+                </div>`;
+
+                if (hasScore) {
+                    card += `<div class="match-score">${match.score1} - ${match.score2}</div>`;
+                } else {
+                    card += `<div class="match-vs-label">vs</div>`;
+                }
+
+                card += `<div class="match-team">
+                    <img src="${safeTeamLogo(team2)}" alt="${team2}" class="match-team-logo" onerror="this.src='${safeTeamLogo('default')}'">
+                    <div class="match-team-name">${team2}</div>
+                </div>
+            </div>`;
+
+                card += `</div>`;
+                return card;
+            };
+
+            let html = ``;
+
+            stages.forEach(stage => {
+                const matches = cup[stage.key] || [];
+                const resultsMatches = matches.filter(m => m.score1 !== undefined && m.score2 !== undefined);
+                
+                if (resultsMatches.length === 0) return;
+
+                html += `<div class="tournament-round">
+                <div class="round-title">
+                    <h3>${stage.title}</h3>
+                </div>
+                <div class="matches-grid">`;
+
+                resultsMatches.forEach(match => {
+                    html += buildResultCard(match);
+                });
+
+                html += `</div></div>`;
+            });
+
+            container.innerHTML = html || '<p style="text-align:center; padding:30px;">لا توجد نتائج حتى الآن</p>';
+        }
+
+        function renderSuperCupResults(container) {
+            const results = libyaSuperCupResults[currentTournamentSport] || [];
+            
+            if (results.length === 0) {
+                container.innerHTML = '<p style="text-align:center; padding:30px;">لا توجد نتائج للسوبر الليبي حتى الآن</p>';
+                return;
+            }
+
+            let html = '<div class="super-cup-container">';
+            
+            results.forEach(match => {
+                const team1Logo = safeTeamLogo(match.team1);
+                const team2Logo = safeTeamLogo(match.team2);
+                
+                html += `
+                <div class="super-cup-card played">
+                    <h3 style="text-align:center; margin:0; color:var(--accent);">السوبر الليبي</h3>
+                    <div class="super-cup-teams">
+                        <div class="super-cup-team">
+                            <img src="${team1Logo}" alt="${match.team1}" class="super-cup-team-logo" onerror="this.src='${safeTeamLogo('default')}'">
+                            <div class="super-cup-team-name">${match.team1}</div>
+                        </div>
+                        <div class="super-cup-score">${match.score}</div>
+                        <div class="super-cup-team">
+                            <img src="${team2Logo}" alt="${match.team2}" class="super-cup-team-logo" onerror="this.src='${safeTeamLogo('default')}'">
+                            <div class="super-cup-team-name">${match.team2}</div>
+                        </div>
+                    </div>
+                </div>`;
+            });
+            
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        function renderSuperCupMatchesWithResults(container, tournamentName) {
+            let superCupData = null;
+
+            if (additionalTournaments[currentTournamentSport]) {
+                const superCupMatches = additionalTournaments[currentTournamentSport].libyaSuperCup || [];
+                if (superCupMatches.length > 0) {
+                    const match = superCupMatches[0];
+                    const [team1, team2] = match.teams ? match.teams.split('vs').map(t => t.trim()) : [null, null];
+                    superCupData = {
+                        finals: [{
+                            id: 1, team1, team2, date: match.date,
+                            time: match.time || "20:00", stadium: match.stadium || getDefaultStadium(currentTournamentSport),
+                            winner: null, played: false, result: null
+                        }]
+                    };
+                }
+            }
+
+            const superCup = superCupData || {
+                finals: [{
+                    id: 1, team1: null, team2: null, date: "2025-06-15",
+                    time: "20:00", stadium: getDefaultStadium(currentTournamentSport),
+                    winner: null, played: false, result: null
+                }]
+            };
+
+            const match = superCup.finals[0];
+            const isPlayed = match.played || match.winner;
+            const winner = match.winner;
+            const isAdmin = typeof currentUsername !== 'undefined' && currentUsername ? true : (localStorage.getItem('loggedInUser') ? true : false);
+
+            const team1Logo = match.team1 ? safeTeamLogo(match.team1) : '';
+            const team2Logo = match.team2 ? safeTeamLogo(match.team2) : '';
+
+            let html = `<div class="super-cup-container">
+        <div class="super-cup-card ${isPlayed ? 'played' : ''}">
+            <h3 style="text-align:center; margin:0; color:var(--accent);">السوبر الليبي</h3>
+            <div class="super-cup-teams">
+                <div class="super-cup-team ${winner === match.team1 ? 'winner' : ''}">
+                    ${match.team1 ? `<img src="${team1Logo}" alt="${match.team1}" class="super-cup-team-logo" onerror="this.src='${safeTeamLogo('default')}'">` : '<div style="width:60px; height:60px; background:#eee; border-radius:8px;"></div>'}
+                    <div class="super-cup-team-name">${match.team1 || 'لم يتحدد'}</div>
+                </div>
+                <div class="super-cup-vs">مقابل</div>
+                <div class="super-cup-team ${winner === match.team2 ? 'winner' : ''}">
+                    ${match.team2 ? `<img src="${team2Logo}" alt="${match.team2}" class="super-cup-team-logo" onerror="this.src='${safeTeamLogo('default')}'">` : '<div style="width:60px; height:60px; background:#eee; border-radius:8px;"></div>'}
+                    <div class="super-cup-team-name">${match.team2 || 'لم يتحدد'}</div>
+                </div>
+            </div>
+            <div class="tournament-match-details">
+                <div class="tournament-detail-row">
+                    <span class="tournament-detail-label">التاريخ:</span>
+                    <span>${match.date}</span>
+                </div>
+                <div class="tournament-detail-row">
+                    <span class="tournament-detail-label">الوقت:</span>
+                    <span>${match.time}</span>
+                </div>
+                <div class="tournament-detail-row">
+                    <span class="tournament-detail-label">${currentTournamentSport === 'football' ? 'الملعب' : 'المكان'}:</span>
+                    <span>${currentTournamentSport === 'football' ? match.stadium : 'قاعة'}</span>
+                </div>
+            </div>`;
+
+            if (winner) {
+                html += `<div class="tournament-match-status" style="background: linear-gradient(135deg, rgba(37, 99, 235, 0.2), rgba(37, 99, 235, 0.1));">
+                    الفائز: ${winner}
+                </div>`;
+            } else {
+                html += `<div class="tournament-match-status">
+                    المباراة لم تُلعب بعد
+                </div>`;
+            }
+
+            html += `</div></div>`;
+
+            container.innerHTML = html;
+        }
+
+        function renderTournamentDataWithResults(key) {
+            const container = document.getElementById('tournament-content-container');
+            let cup = null;
+
+            if (additionalTournaments[currentTournamentSport]) {
+                const cupMatches = additionalTournaments[currentTournamentSport].libyaCup || [];
+                cup = {
+                    round16: [],
+                    quarterFinals: [],
+                    semiFinals: [],
+                    finals: []
+                };
+
+                cupMatches.forEach(match => {
+                    const [team1, team2] = match.teams ? match.teams.split('vs').map(t => t.trim()) : [null, null];
+                    const matchObj = {
+                        team1, team2, date: match.date, time: "20:00",
+                        stadium: "ملعب طرابلس الدولي", winner: null, played: false, result: null
+                    };
+                    const scoreMatch = match.result?.match(/(\d+)-(\d+)/);
+                    if (scoreMatch) {
+                        matchObj.score1 = parseInt(scoreMatch[1]);
+                        matchObj.score2 = parseInt(scoreMatch[2]);
+                        matchObj.played = true;
+                    }
+                    if (match.stage.includes('16')) {
+                        cup.round16.push(matchObj);
+                    } else if (match.stage.includes('ربع')) {
+                        cup.quarterFinals.push(matchObj);
+                    } else if (match.stage.includes('نصف')) {
+                        cup.semiFinals.push(matchObj);
+                    } else if (match.stage.includes('نهائي') && !match.stage.includes('نصف')) {
+                        cup.finals.push(matchObj);
+                    }
+                });
+            } else {
+                cup = createDefaultCupData();
+            }
+
+            const isAdmin = typeof currentUsername !== 'undefined' && currentUsername ? true : (localStorage.getItem('loggedInUser') ? true : false);
+
+            const stages = [
+                { key: 'round16', title: 'دور الـ 16', count: 8 },
+                { key: 'quarterFinals', title: 'ربع النهائي', count: 4 },
+                { key: 'semiFinals', title: 'نصف النهائي', count: 2 },
+                { key: 'finals', title: 'النهائي', count: 1 }
+            ];
+
+            const buildMatchCard = (stage, match, stageKey) => {
+                const team1 = match.team1 || 'لم يتحدد';
+                const team2 = match.team2 || 'لم يتحدد';
+                const isPlayed = match.played || match.winner;
+                const winner = match.winner;
+
+                let card = `<div class="tournament-match-card ${isPlayed ? 'played' : ''}">`;
+
+                card += `<div class="match-teams-container">
+            <div class="match-team ${winner === team1 ? 'winner' : ''}">
+                ${team1 !== 'لم يتحدد' ? `<img src="${safeTeamLogo(team1)}" alt="${team1}" class="match-team-logo" onerror="this.src='${safeTeamLogo('default')}'">` : ''}
+                <div class="match-team-name">${team1}</div>
+            </div>
+            <div class="match-vs-label">vs</div>
+            <div class="match-team ${winner === team2 ? 'winner' : ''}">
+                ${team2 !== 'لم يتحدد' ? `<img src="${safeTeamLogo(team2)}" alt="${team2}" class="match-team-logo" onerror="this.src='${safeTeamLogo('default')}'">` : ''}
+                <div class="match-team-name">${team2}</div>
+            </div>
+        </div>`;
+
+                if (team1 !== 'لم يتحدد' && team2 !== 'لم يتحدد') {
+                    card += `<div class="tournament-match-details">
+                <div class="tournament-detail-row">
+                    <span class="tournament-detail-label"></span>
+                    <span>${match.date}</span>
+                </div>
+                <div class="tournament-detail-row">
+                    <span class="tournament-detail-label"></span>
+                    <span>${match.time}</span>
+                </div>
+                <div class="tournament-detail-row">
+                    <span class="tournament-detail-label"></span>
+                    <span>${match.stadium || 'ملعب غير محدد'}</span>
+                </div>
+            </div>`;
+                }
+
+                if (winner) {
+                    card += `<div class="tournament-match-status">الفائز: ${winner}</div>`;
+                } else if (team1 !== 'لم يتحدد' && team2 !== 'لم يتحدد') {
+                    
+                } else {
+                    card += `<div class="tournament-match-status">في الانتظار</div>`;
+                }
+
+                card += `</div>`;
+                return card;
+            };
+
+            let html = ``;
+
+            stages.forEach(stage => {
+                const matches = cup[stage.key] || [];
+                if (matches.length === 0) return;
+
+                html += `<div class="tournament-round">
+            <div class="round-title">
+                <h3>${stage.title} (${stage.count} مباريات)</h3>
+            </div>
+            <div class="matches-grid">`;
+
+                matches.forEach(match => {
+                    html += buildMatchCard(stage, match, stage.key);
+                });
+
+                html += `</div></div>`;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function createDefaultSuperCupData() {
+            return {
+                finals: [{
+                    id: 1, team1: null, team2: null, date: "2025-06-15",
+                    time: "20:00", stadium: "ملعب طرابلس الدولي",
+                    winner: null, played: false, result: null
+                }]
+            };
+        }
+
+        function createDefaultCupData() {
+            return {
+                round16: Array.from({ length: 8 }, (_, i) => ({
+                    id: i + 1, team1: null, team2: null,
+                    date: "2025-01-" + String((10 + i)).padStart(2, '0'),
+                    time: i % 2 === 0 ? "20:00" : "18:00",
+                    stadium: "ملعب طرابلس الدولي",
+                    winner: null, played: false, result: null
+                })),
+                quarterFinals: Array.from({ length: 4 }, (_, i) => ({
+                    id: i + 1, team1: null, team2: null, date: "2025-03-0" + (i + 1),
+                    time: i % 2 === 0 ? "20:00" : "18:00",
+                    stadium: "ملعب طرابلس الدولي",
+                    winner: null, played: false, result: null
+                })),
+                semiFinals: Array.from({ length: 2 }, (_, i) => ({
+                    id: i + 1, team1: null, team2: null, date: "2025-04-1" + (5 + i),
+                    time: i === 0 ? "20:00" : "18:00",
+                    stadium: "ملعب طرابلس الدولي",
+                    winner: null, played: false, result: null
+                })),
+                finals: [{
+                    id: 1, team1: null, team2: null, date: "2025-05-30",
+                    time: "20:00", stadium: "ملعب طرابلس الدولي",
+                    winner: null, played: false, result: null
+                }]
+            };
+        }
+
+
+        const sports = ['football', 'basketball', 'volleyball', 'handball'];
+
+        sports.forEach(sport => {
+            // الترتيب — فرز حسب النقاط من الأعلى إلى الأقل
+            const topTeamsList = document.getElementById(`sidebar-top-teams-${sport}`);
+            if (sportRankings[sport]) {
+                const sortedTeams = [...sportRankings[sport]].sort((a, b) => b.points - a.points);
+                sortedTeams.slice(0, 3).forEach((team, index) => {
+                    const li = document.createElement('li');
+                    li.textContent = `${index + 1}. ${team.team} (${team.points} نقطة)`;
+                    topTeamsList.appendChild(li);
+                });
+            }
+
+            // آخر النتائج — أحدث 3 نتائج أولًا
+            const latestResultsList = document.getElementById(`sidebar-latest-results-${sport}`);
+            if (sportResults[sport]) {
+                const lastResults = [...sportResults[sport]].slice(-3).reverse();
+                lastResults.forEach(match => {
+                    const li = document.createElement('li');
+                    li.textContent = `${match.team1} ${match.score} ${match.team2}`;
+                    latestResultsList.appendChild(li);
+                });
+            }
+
+            // آخر الانتقالات — أحدث 3 انتقالات أولًا
+            const latestTransfersList = document.getElementById(`sidebar-latest-transfers-${sport}`);
+            if (transfersData[sport]) {
+                const lastTransfers = [...transfersData[sport]].slice(-3).reverse();
+                lastTransfers.forEach(t => {
+                    const li = document.createElement('li');
+                    li.textContent = `${t.player} — ${t.from} ← ${t.to}`;
+                    latestTransfersList.appendChild(li);
+                });
+            }
+
+        });
+
+        // Populate last three results (basketball, volleyball, handball)
+        const lastThreeResultsList = document.getElementById('sidebar-last-three-results');
+        ['basketball', 'volleyball', 'handball'].forEach(sport => {
+            if (sportResults[sport]) {
+                const lastResults = [...sportResults[sport]].slice(-1); // Last result for each sport
+                lastResults.forEach(match => {
+                    const li = document.createElement('li');
+                    li.textContent = `${sportNameFromKey(sport)}: ${match.team1} ${match.score} ${match.team2}`;
+                    lastThreeResultsList.appendChild(li);
+                });
+            }
+        });
+
+        // Populate last three transitions (basketball, volleyball, handball)
+        const lastThreeTransfersList = document.getElementById('sidebar-last-three-transfers');
+        ['basketball', 'volleyball', 'handball'].forEach(sport => {
+            if (transfersData[sport]) {
+                const lastTransfers = [...transfersData[sport]].slice(-1); // Last transfer for each sport
+                lastTransfers.forEach(t => {
+                    const li = document.createElement('li');
+                    li.textContent = `${sportNameFromKey(sport)}: ${t.player} — ${t.from} ← ${t.to}`;
+                    lastThreeTransfersList.appendChild(li);
+                });
+            }
+        });
+
+
+
+
+        // Mobile Navigation Functions
+        function setActiveNav(element) {
+            document.querySelectorAll('.mobile-bottom-nav .nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            element.classList.add('active');
+        }
+
+        function toggleMobileMenu() {
+            const drawer = document.getElementById('mobileMenuDrawer');
+            drawer.classList.toggle('active');
+        }
+    </script>
+</body>
+
+</html>
